@@ -5,9 +5,15 @@ const $=document.getElementById("app"),nav=document.getElementById("nav"),toastE
 // 画面の文字はすべてtextContentで入れる（論文由来の文字をHTMLとして解釈させない）
 function h(t,a,...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(n==="class")e.className=v;else e.setAttribute(n,v===true?"":v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false));return e}
 let tm;const toast=s=>{toastEl.textContent=s;toastEl.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>toastEl.classList.remove("on"),3500)};
-let DATA={papers:[],synonyms:[]},docs=[],have=new Set(),st={area:"",type:"",sort:"added"},q="",view=null,scroll={},cur="",gen=0;
+let DATA={papers:[],synonyms:[]},docs=[],have=new Set(),st={area:"",type:"",read:"",sort:"added"},q="",view=null,scroll={},cur="",gen=0;
 const LS="ronbun-ui";try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||"{}"))}catch{}
 const saveUi=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch{}};
+// 読んだ印：この端末の中だけに、論文の識別名で残す
+const RD="ronbun-read",reads=()=>{try{return JSON.parse(localStorage.getItem(RD))||{}}catch{return{}}};let onRead=null;
+const isRead=d=>!!reads()[d.id],setRead=(id,on)=>{const m=reads();if(on)m[id]=new Date().toLocaleDateString("sv");else delete m[id];localStorage.setItem(RD,JSON.stringify(m))};
+const paint=(b,on)=>{b.setAttribute("aria-pressed",String(on));b.lastChild.textContent=on?"読んだ":"未読"};
+function rdBtn(d,big){const b=h("button",{class:"rd"+(big?" big":""),"data-rd":d.id,"aria-label":`読んだ印：${d.local?d.name:d.title_ja}`,onclick:()=>{const on=!isRead(d);try{setRead(d.id,on)}catch{return toast("端末に保存できず、印を付けられませんでした")}
+  document.querySelectorAll("[data-rd]").forEach(x=>x.dataset.rd===d.id&&paint(x,on));if(onRead)onRead()}},h("span",{class:"ck","aria-hidden":"true"}),h("span",{}));paint(b,isRead(d));return b}
 const flat=p=>[p.points.map(x=>x.t),p.sections.map(s=>[s.h,(s.items||[]).map(x=>x.t),(s.table||[]).map(r=>[r.k,r.t])])].flat(9).join("\n");
 
 async function boot(){
@@ -20,7 +26,7 @@ const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: sta
 async function refresh(){
   let ks=[],metas=new Map(),err=null;try{ks=await S.keys("pdf");for(const k of await S.keys("meta"))metas.set(k,await S.get("meta",k))}catch(e){err=e}
   // 先に取り込んだPDFに、後から解説が届いたら結び付ける
-  for(const k of[...ks])if(!DATA.papers.some(p=>p.sha===k))try{if((metas.get(k)||{}).pub){await S.remove(k);ks=ks.filter(x=>x!==k);continue}const t=await S.get("text",k),p=t&&same(t);if(!p)continue;if(!ks.includes(p.sha)){await S.savePaper(p.sha,await S.get("pdf",k),t,metas.get(k));ks.push(p.sha)}await S.remove(k);ks=ks.filter(x=>x!==k)}catch{}
+  for(const k of[...ks])if(!DATA.papers.some(p=>p.sha===k))try{if((metas.get(k)||{}).pub){await S.remove(k);ks=ks.filter(x=>x!==k);continue}const t=await S.get("text",k),p=t&&same(t);if(!p)continue;if(!ks.includes(p.sha)){await S.savePaper(p.sha,await S.get("pdf",k),t,metas.get(k));ks.push(p.sha)}const l="local-"+k.slice(0,16);if(reads()[l]){setRead(p.id,true);setRead(l,false)}await S.remove(k);ks=ks.filter(x=>x!==k)}catch{}
   have=new Set(ks);const known=new Set(DATA.papers.map(p=>p.sha));docs=[];
   for(const p of DATA.papers){let pages=null;try{pages=await S.get("text",p.sha)}catch{}
     if(!pages&&p.text)try{const r=await fetch(p.text);if(r.ok)pages=await r.json()}catch{}
@@ -33,7 +39,7 @@ const sha=async b=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].
 async function fetchPdf(d){const r=await fetch(d.p.pdf);if(!r.ok)throw new Error("原文を取得できませんでした");const b=await r.arrayBuffer();if(await sha(b)!==d.sha)throw new Error("原文のファイルが一致しません");
   try{await S.savePaper(d.sha,b,null,{name:d.p.title,added:d.p.added,pub:true});have.add(d.sha)}catch{toast("端末の空きが足りず、原文を保存できませんでした")}return b}
 
-function route(){const to=location.hash||"#/";if(cur)scroll[cur]=scrollY;const back=cur;cur=to;gen++;if(view){view.close();view=null}document.body.classList.remove("pdf");
+function route(){const to=location.hash||"#/";if(cur)scroll[cur]=scrollY;const back=cur;cur=to;gen++;onRead=null;if(view){view.close();view=null}document.body.classList.remove("pdf");
   const[,a,id,pg]=to.split("/"),tab=a==="search"?1:a==="import"?2:a==="about"?3:0;
   [...nav.children].forEach((n,i)=>i===tab?n.setAttribute("aria-current","page"):n.removeAttribute("aria-current"));
   const d=id&&docs.find(x=>x.id===decodeURIComponent(id));
@@ -42,16 +48,18 @@ function route(){const to=location.hash||"#/";if(cur)scroll[cur]=scrollY;const b
 const show=(...k)=>$.replaceChildren(...k.flat(9).filter(Boolean));
 const missing=()=>show(h("p",{class:"empty"},"この論文は見つかりませんでした。"),h("a",{class:"btn",href:"#/"},"論文の一覧へ"));
 const meta=d=>d.local?["解説待ち",d.added&&`${d.added}に取り込み`].filter(Boolean).join("・"):[d.journal,d.year,d.type,d.areas.join("／")].filter(Boolean).join("・");
-const head=(d,cs)=>[h("a",{class:"ttl",href:"#/p/"+d.id},mk(d.local?d.name:d.title_ja||d.title.split("\n")[0],cs)),d.p&&h("span",{class:"en",lang:"en"},mk(d.p.title,cs)),h("div",{class:"meta"},meta(d))];
+const head=(d,cs)=>h("div",{class:"hd"},h("div",{},h("a",{class:"ttl",href:"#/p/"+d.id},mk(d.local?d.name:d.title_ja||d.title.split("\n")[0],cs)),d.p&&h("span",{class:"en",lang:"en"},mk(d.p.title,cs)),h("div",{class:"meta"},meta(d))),rdBtn(d));
 function mk(s,cs){if(!cs)return[s];const o=[];let i=0;for(const[a,b]of ranges(cs,s)){o.push(s.slice(i,a),h("mark",{},s.slice(a,b)));i=b}o.push(s.slice(i));return o}
 
 function list(){
   const cnt=(f)=>{const m=new Map();docs.forEach(d=>f(d).forEach(x=>x&&m.set(x,(m.get(x)||0)+1)));return m};
   const A=cnt(d=>d.areas),T=cnt(d=>[d.type]);if(st.area&&!A.has(st.area))st.area="";if(st.type&&!T.has(st.type))st.type="";
+  const rc=()=>{const n=docs.filter(isRead).length;return chips(new Map([["未読",docs.length-n],["読んだ",n]]),"read")};
   const chips=(m,k)=>h("div",{class:"chips"},[["すべて",docs.length],...m].map(([n,c],i)=>h("button",{class:"chip","aria-pressed":String(i?st[k]===n:!st[k]),onclick:()=>{st[k]=i?n:"";saveUi();const y=scrollY;list();scrollTo(0,y)}},n,h("small",{},c))));
-  const L=docs.filter(d=>(!st.area||d.areas.includes(st.area))&&(!st.type||d.type===st.type));
+  const L=docs.filter(d=>(!st.area||d.areas.includes(st.area))&&(!st.type||d.type===st.type)&&(!st.read||(st.read==="読んだ")===isRead(d)));
   const by={added:(a,b)=>(b.added||"").localeCompare(a.added||""),year:(a,b)=>(b.year||0)-(a.year||0),journal:(a,b)=>(a.journal||"~").localeCompare(b.journal||"~")||(b.year||0)-(a.year||0)};L.sort(by[st.sort]||by.added);
-  show(h("h1",{},"論文"),docs.length?[h("div",{class:"lab"},"領域"),chips(A,"area"),T.size>0&&[h("div",{class:"lab"},"論文の種類"),chips(T,"type")],
+  let R=rc();onRead=()=>{const n=rc();R.replaceWith(n);R=n};
+  show(h("h1",{},"論文"),docs.length?[h("div",{class:"lab"},"読んだ印"),R,h("div",{class:"lab"},"領域"),chips(A,"area"),T.size>0&&[h("div",{class:"lab"},"論文の種類"),chips(T,"type")],
     h("div",{class:"row"},h("span",{class:"sub"},`${L.length}本`),h("select",{"aria-label":"並べ替え",onchange:e=>{st.sort=e.target.value;saveUi();list()}},[["added","追加した順"],["year","発行年の新しい順"],["journal","雑誌の順"]].map(([v,t])=>h("option",{value:v,selected:st.sort===v},t)))),
     L.length?h("ul",{class:"list"},L.map(d=>h("li",{},head(d),d.p&&h("p",{class:"gist"},d.p.points[0].t)))):h("p",{class:"empty"},"この組み合わせの論文はありません。")]
   :[h("p",{class:"empty"},"まだ論文がありません。手元のPDFを取り込むと、すぐに本文を検索できます。"),h("a",{class:"btn",href:"#/import"},"PDFを取り込む")])}
@@ -74,14 +82,15 @@ function why(d,cs){const l=d.body.split("\n").find(x=>ranges(cs,x).length);retur
 const src=x=>x.u&&h("a",{class:"pg",href:x.u,target:"_blank",rel:"noopener noreferrer"},"出典");
 const pg=(d,ps)=>(ps||[]).map(n=>h("button",{class:"pg",onclick:()=>location.hash=`#/pdf/${d.id}/${n}`,"aria-label":`原文の${n}ページを開く`},`原文 p.${n}`));
 function paper(d){const p=d.p,bk=h("a",{class:"link",href:"#/",onclick:e=>{if(history.length>1){e.preventDefault();history.back()}}},"戻る");
-  if(!p)return show(bk,h("h1",{},d.name),h("p",{class:"sub"},"解説はまだありません。このPDFをClaudeに送ると、解説と分類が付きます。"),h("a",{class:"btn",href:`#/pdf/${d.id}/1`},"原文を読む"),h("button",{class:"btn ghost",onclick:()=>del(d)},"端末から削除"));
+  if(!p)return show(bk,h("h1",{},d.name),h("p",{class:"sub"},"解説はまだありません。このPDFをClaudeに送ると、解説と分類が付きます。"),rdBtn(d,1),h("a",{class:"btn",href:`#/pdf/${d.id}/1`},"原文を読む"),h("button",{class:"btn ghost",onclick:()=>del(d)},"端末から削除"));
   const can=have.has(d.sha)||p.pdf;
-  show(bk,h("h1",{},p.title_ja),h("p",{class:"en",lang:"en"},p.title),h("p",{class:"meta"},p.authors,h("br"),meta(d)),
+  show(h("div",{class:"top"},bk,rdBtn(d)),h("h1",{},p.title_ja),h("p",{class:"en",lang:"en"},p.title),h("p",{class:"meta"},p.authors,h("br"),meta(d)),
     h("ol",{class:"points"},p.points.map(x=>h("li",{},x.t,pg(d,x.p)))),
     can?h("a",{class:"btn",href:`#/pdf/${d.id}/1`},"原文を読む"):h("a",{class:"btn",href:"#/import"},"原文のPDFを取り込む"),
     h("a",{class:"btn ghost",href:p.url,target:"_blank",rel:"noopener noreferrer"},"出版社のページを開く"),
     h("div",{class:"body"},p.sections.map(s=>[h("h2",{},s.h),s.table&&h("div",{class:"tw"},h("table",{},s.table.map(r=>h("tr",{},h("th",{scope:"row"},r.k),h("td",{},r.t,pg(d,r.p),src(r)))))),
       s.items&&(s.list?h("ul",{},s.items.map(x=>h("li",{},x.t,pg(d,x.p),src(x)))):s.items.map(x=>h("p",{},x.t,pg(d,x.p),src(x))))])),
+    rdBtn(d,1),
     h("p",{class:"sub"},`解説はAIが作成しました（${p.added}）。診療に使う前に原文を確認してください。`,p.license?` 原文のライセンス：${p.license}。`:""),
     have.has(d.sha)&&h("button",{class:"link",onclick:()=>del(d)},"端末に保存した原文を削除"))}
 async function del(d){if(!confirm("この端末に保存した原文を削除しますか？"))return;try{await S.remove(d.sha);await refresh();toast("削除しました");d.p?route():location.hash="#/"}catch(e){toast("削除できませんでした")}}
@@ -117,6 +126,7 @@ async function imports(){const me=gen,log=h("div",{"aria-live":"polite"}),inp=h(
 function about(){show(h("h1",{},"使い方"),h("div",{class:"body"},
   h("h2",{},"ホーム画面に置く"),h("p",{},"iPhoneではSafariで開き、共有ボタンから「ホーム画面に追加」を選びます。原文の取り込みは、追加したアイコンから開いて行ってください。Safariで取り込んだ原文は、ホーム画面のアプリには引き継がれません。"),
   h("h2",{},"論文を増やす"),h("p",{},"PDFをClaudeとのトークに送ると、解説と分類が付いてこのアプリに届きます。保存名は、元のファイル名に関係なく論文のタイトルになります。急ぐときは「取り込み」で先に保存すれば、解説がなくても本文を検索できます。後から解説が届くと、自動で結び付きます。"),
+  h("h2",{},"読んだ印を付ける"),h("p",{},"論文の右にある丸を押すと「読んだ」になり、もう一度押すと「未読」に戻ります。一覧の上で、未読だけ、読んだものだけに絞れます。印はこの端末の中だけに残り、ほかの端末には移りません。"),
   h("h2",{},"原文の扱い"),h("ul",{},h("li",{},"自由に再配布できる論文は、原文をこのアプリで公開しています。"),h("li",{},"それ以外の論文は、解説だけを公開しています。原文は、持っている人が自分の端末に取り込んだときだけ読めます。")),
   h("h2",{},"オフラインで使う"),h("p",{},"一度開けば、一覧、解説、検索は電波がなくても使えます。原文は、この端末に保存したものを読めます。端末やアプリを消すと保存した原文も消えるため、元のPDFは別の場所にも残してください。"),
   h("p",{class:"sub"},"PDFの表示にはMozillaのPDF.js（Apache License 2.0）を使っています。")))}
