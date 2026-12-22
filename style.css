@@ -24,6 +24,7 @@ ul.list>li{padding:14px 16px}ul.list>li+li{border-top:1px solid var(--line)}
 .en{display:block;font-size:14px;line-height:1.5;color:var(--sub)}
 /* 読んだ印 */
 .hd{display:flex;align-items:flex-start;gap:8px}.hd>div{flex:1;min-width:0}.top{display:flex;align-items:center;justify-content:space-between}
+.link.sm{font-size:14px}.done{color:var(--ok);font-weight:600}textarea{font:inherit;color:inherit;width:100%;padding:10px 12px;margin:0 0 10px;border:1.5px solid var(--main);border-radius:10px;background:var(--card)}
 .rd{flex:none;min-width:56px;min-height:56px;margin:-6px -10px 0 0;padding:4px;border:0;background:none;color:var(--sub);font-size:12px;line-height:1.4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .ck{width:28px;height:28px;border:2px solid var(--sub);border-radius:50%;display:grid;place-items:center}
 .rd[aria-pressed=true]{color:var(--ok);font-weight:700}.rd[aria-pressed=true] .ck{background:var(--ok);border-color:var(--ok)}

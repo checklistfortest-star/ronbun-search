@@ -10,7 +10,12 @@ const LS="ronbun-ui";try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||"
 const saveUi=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch{}};
 // 読んだ印：この端末の中だけに、論文の識別名で残す
 const RD="ronbun-read",reads=()=>{try{return JSON.parse(localStorage.getItem(RD))||{}}catch{return{}}};let onRead=null;
-const isRead=d=>!!reads()[d.id],setRead=(id,on)=>{const m=reads();if(on)m[id]=new Date().toLocaleDateString("sv");else delete m[id];localStorage.setItem(RD,JSON.stringify(m))};
+// 値は最後に押した時刻。先頭が「-」なら未読に戻した印（別の端末と合わせるとき、新しいほうを採るため残す）
+const on=v=>!!v&&v[0]!=="-",isRead=d=>on(reads()[d.id]),setRead=(id,x)=>{const m=reads();m[id]=(x?"":"-")+new Date().toISOString();localStorage.setItem(RD,JSON.stringify(m))};
+function mergeReads(text){let j;try{j=JSON.parse(text.trim())}catch{}if(!j||j.app!==RD||!j.marks||typeof j.marks!=="object")throw new Error("読んだ印のデータではありません。もう一方の端末で、もう一度コピーか保存をしてください");
+  const m=reads(),t=v=>(v||"").replace(/^-/,"");let a=0,b=0;
+  for(const[id,v]of Object.entries(j.marks)){if(!/^[a-z0-9][\w.-]{0,150}$/i.test(id)||typeof v!=="string"||!/^-?\d{4}-\d\d-\d\d(T[\d:.]+Z)?$/.test(v)||t(v)<=t(m[id]))continue;if(on(v)&&!on(m[id]))a++;if(!on(v)&&on(m[id]))b++;m[id]=v}
+  localStorage.setItem(RD,JSON.stringify(m));return[a,b]}
 const paint=(b,on)=>{b.setAttribute("aria-pressed",String(on));b.lastChild.textContent=on?"読んだ":"未読"};
 function rdBtn(d,big){const b=h("button",{class:"rd"+(big?" big":""),"data-rd":d.id,"aria-label":`読んだ印：${d.local?d.name:d.title_ja}`,onclick:()=>{const on=!isRead(d);try{setRead(d.id,on)}catch{return toast("端末に保存できず、印を付けられませんでした")}
   document.querySelectorAll("[data-rd]").forEach(x=>x.dataset.rd===d.id&&paint(x,on));if(onRead)onRead()}},h("span",{class:"ck","aria-hidden":"true"}),h("span",{}));paint(b,isRead(d));return b}
@@ -26,7 +31,7 @@ const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: sta
 async function refresh(){
   let ks=[],metas=new Map(),err=null;try{ks=await S.keys("pdf");for(const k of await S.keys("meta"))metas.set(k,await S.get("meta",k))}catch(e){err=e}
   // 先に取り込んだPDFに、後から解説が届いたら結び付ける
-  for(const k of[...ks])if(!DATA.papers.some(p=>p.sha===k))try{if((metas.get(k)||{}).pub){await S.remove(k);ks=ks.filter(x=>x!==k);continue}const t=await S.get("text",k),p=t&&same(t);if(!p)continue;if(!ks.includes(p.sha)){await S.savePaper(p.sha,await S.get("pdf",k),t,metas.get(k));ks.push(p.sha)}const l="local-"+k.slice(0,16);if(reads()[l]){setRead(p.id,true);setRead(l,false)}await S.remove(k);ks=ks.filter(x=>x!==k)}catch{}
+  for(const k of[...ks])if(!DATA.papers.some(p=>p.sha===k))try{if((metas.get(k)||{}).pub){await S.remove(k);ks=ks.filter(x=>x!==k);continue}const t=await S.get("text",k),p=t&&same(t);if(!p)continue;if(!ks.includes(p.sha)){await S.savePaper(p.sha,await S.get("pdf",k),t,metas.get(k));ks.push(p.sha)}const l="local-"+k.slice(0,16);if(on(reads()[l])){setRead(p.id,true);setRead(l,false)}await S.remove(k);ks=ks.filter(x=>x!==k)}catch{}
   have=new Set(ks);const known=new Set(DATA.papers.map(p=>p.sha));docs=[];
   for(const p of DATA.papers){let pages=null;try{pages=await S.get("text",p.sha)}catch{}
     if(!pages&&p.text)try{const r=await fetch(p.text);if(r.ok)pages=await r.json()}catch{}
@@ -43,7 +48,7 @@ function route(){const to=location.hash||"#/";if(cur)scroll[cur]=scrollY;const b
   const[,a,id,pg]=to.split("/"),tab=a==="search"?1:a==="import"?2:a==="about"?3:0;
   [...nav.children].forEach((n,i)=>i===tab?n.setAttribute("aria-current","page"):n.removeAttribute("aria-current"));
   const d=id&&docs.find(x=>x.id===decodeURIComponent(id));
-  if(a==="p")d?paper(d):missing();else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="import")imports();else if(a==="about")about();else list();
+  if(a==="p")d?paper(d):missing();else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="import")imports();else if(a==="about")about();else if(a==="marks")marks();else list();
   if(a!=="pdf")scrollTo(0,(a==="p"&&!back.startsWith("#/pdf"))?0:(scroll[to]||0))}
 const show=(...k)=>$.replaceChildren(...k.flat(9).filter(Boolean));
 const missing=()=>show(h("p",{class:"empty"},"この論文は見つかりませんでした。"),h("a",{class:"btn",href:"#/"},"論文の一覧へ"));
@@ -59,7 +64,7 @@ function list(){
   const L=docs.filter(d=>(!st.area||d.areas.includes(st.area))&&(!st.type||d.type===st.type)&&(!st.read||(st.read==="読んだ")===isRead(d)));
   const by={added:(a,b)=>(b.added||"").localeCompare(a.added||""),year:(a,b)=>(b.year||0)-(a.year||0),journal:(a,b)=>(a.journal||"~").localeCompare(b.journal||"~")||(b.year||0)-(a.year||0)};L.sort(by[st.sort]||by.added);
   let R=rc();onRead=()=>{const n=rc();R.replaceWith(n);R=n};
-  show(h("h1",{},"論文"),docs.length?[h("div",{class:"lab"},"読んだ印"),R,h("div",{class:"lab"},"領域"),chips(A,"area"),T.size>0&&[h("div",{class:"lab"},"論文の種類"),chips(T,"type")],
+  show(h("h1",{},"論文"),docs.length?[h("div",{class:"top"},h("span",{class:"lab"},"読んだ印"),h("a",{class:"link sm",href:"#/marks"},"別の端末へ移す")),R,h("div",{class:"lab"},"領域"),chips(A,"area"),T.size>0&&[h("div",{class:"lab"},"論文の種類"),chips(T,"type")],
     h("div",{class:"row"},h("span",{class:"sub"},`${L.length}本`),h("select",{"aria-label":"並べ替え",onchange:e=>{st.sort=e.target.value;saveUi();list()}},[["added","追加した順"],["year","発行年の新しい順"],["journal","雑誌の順"]].map(([v,t])=>h("option",{value:v,selected:st.sort===v},t)))),
     L.length?h("ul",{class:"list"},L.map(d=>h("li",{},head(d),d.p&&h("p",{class:"gist"},d.p.points[0].t)))):h("p",{class:"empty"},"この組み合わせの論文はありません。")]
   :[h("p",{class:"empty"},"まだ論文がありません。手元のPDFを取り込むと、すぐに本文を検索できます。"),h("a",{class:"btn",href:"#/import"},"PDFを取り込む")])}
@@ -123,10 +128,27 @@ async function imports(){const me=gen,log=h("div",{"aria-live":"polite"}),inp=h(
     try{const e=await navigator.storage.estimate();info.textContent=`保存済みの原文は${have.size}本、使用量は約${Math.max(1,Math.round(e.usage/1048576))}MBです。`}catch{info.textContent=`保存済みの原文は${have.size}本です。`}};
   show(h("h1",{},"取り込み"),drop,log,h("p",{class:"sub"},"PDFはこの端末の中だけに保存され、外部へ送られません。このリンクを知っている他の人にも見えません。"),info,need);stat()}
 
+function marks(){const msg=h("p",{role:"status"}),data=()=>JSON.stringify({app:RD,marks:reads()});
+  const say=(t,ng)=>{msg.className=ng?"err":"done";msg.textContent=t};
+  const load=t=>{try{const[a,b]=mergeReads(t);cnt.textContent=count();box.hidden=true;ta.value="";say(a||b?`読み込みました。${[a&&`${a}本が「読んだ」に`,b&&`${b}本が「未読」に`].filter(Boolean).join("、")}変わりました。`:"読み込みました。この端末の印は、すでに同じか新しいので変わりません。")}catch(e){say(e.name==="QuotaExceededError"?"端末に保存できませんでした。":e.message,1)}};
+  const count=()=>`この端末で「読んだ」は${docs.filter(isRead).length}本です。`,cnt=h("p",{class:"sub"},count());
+  const ta=h("textarea",{rows:4,"aria-label":"コピーした印を貼り付ける",placeholder:"ここに貼り付ける",autocapitalize:"off",spellcheck:"false"}),box=h("div",{hidden:true},ta,h("button",{class:"btn",onclick:()=>load(ta.value)},"読み込む"));
+  const inp=h("input",{type:"file",accept:".json,application/json",hidden:true,onchange:async()=>{const f=inp.files[0];inp.value="";if(f)load(f.size>2e6?"":await f.text())}});
+  const copy=async()=>{try{await navigator.clipboard.writeText(data());say("コピーしました。もう一方の端末でこの画面を開き、「貼り付けて読み込む」を押してください。")}catch{say("コピーできませんでした。「ファイルに保存する」を使ってください。",1)}};
+  const save=async()=>{const f=new File([data()],`読んだ印-${new Date().toLocaleDateString("sv")}.json`,{type:"application/json"});
+    if(navigator.maxTouchPoints>1&&navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return say("書き出しました。もう一方の端末で、このファイルを選んでください。")}catch(e){if(e.name==="AbortError")return}
+    const u=URL.createObjectURL(f);h("a",{href:u,download:f.name}).click();setTimeout(()=>URL.revokeObjectURL(u),6e4);say(`「${f.name}」を保存しました。もう一方の端末で、このファイルを選んでください。`)};
+  const paste=async()=>{let t="";try{t=await navigator.clipboard.readText()}catch{}if(t.includes(RD))return load(t);box.hidden=false;say("下の欄に貼り付けて、「読み込む」を押してください。");ta.focus()};
+  show(h("a",{class:"link",href:"#/"},"戻る"),h("h1",{},"読んだ印を移す"),cnt,msg,
+    h("h2",{},"1. 印を付けた端末で"),h("button",{class:"btn",onclick:copy},"印をコピーする"),h("button",{class:"btn ghost",onclick:save},"ファイルに保存する"),
+    h("h2",{},"2. もう一方の端末で"),h("button",{class:"btn",onclick:paste},"貼り付けて読み込む"),box,h("button",{class:"btn ghost",onclick:()=>inp.click()},"ファイルを選んで読み込む"),inp,
+    h("p",{class:"sub"},"同じApple IDのiPhoneとMacが近くにあれば、片方でコピーして、もう片方で貼り付けられます。貼り付けられないときは、ファイルをiCloud Driveに保存して使います。"),
+    h("p",{class:"sub"},"読み込んでも、その端末で付けた印は消えません。同じ論文で違うときは、後から押したほうに合わせます。両方をそろえるには、逆向きにも同じことをします。"))}
+
 function about(){show(h("h1",{},"使い方"),h("div",{class:"body"},
   h("h2",{},"ホーム画面に置く"),h("p",{},"iPhoneではSafariで開き、共有ボタンから「ホーム画面に追加」を選びます。原文の取り込みは、追加したアイコンから開いて行ってください。Safariで取り込んだ原文は、ホーム画面のアプリには引き継がれません。"),
   h("h2",{},"論文を増やす"),h("p",{},"PDFをClaudeとのトークに送ると、解説と分類が付いてこのアプリに届きます。保存名は、元のファイル名に関係なく論文のタイトルになります。急ぐときは「取り込み」で先に保存すれば、解説がなくても本文を検索できます。後から解説が届くと、自動で結び付きます。"),
-  h("h2",{},"読んだ印を付ける"),h("p",{},"論文の右にある丸を押すと「読んだ」になり、もう一度押すと「未読」に戻ります。一覧の上で、未読だけ、読んだものだけに絞れます。印はこの端末の中だけに残り、ほかの端末には移りません。"),
+  h("h2",{},"読んだ印を付ける"),h("p",{},"論文の右にある丸を押すと「読んだ」になり、もう一度押すと「未読」に戻ります。一覧の上で、未読だけ、読んだものだけに絞れます。印はこの端末の中だけに残ります。スマホとPCでそろえるときは、一覧の上の「別の端末へ移す」を使います。"),
   h("h2",{},"原文の扱い"),h("ul",{},h("li",{},"自由に再配布できる論文は、原文をこのアプリで公開しています。"),h("li",{},"それ以外の論文は、解説だけを公開しています。原文は、持っている人が自分の端末に取り込んだときだけ読めます。")),
   h("h2",{},"オフラインで使う"),h("p",{},"一度開けば、一覧、解説、検索は電波がなくても使えます。原文は、この端末に保存したものを読めます。端末やアプリを消すと保存した原文も消えるため、元のPDFは別の場所にも残してください。"),
   h("p",{class:"sub"},"PDFの表示にはMozillaのPDF.js（Apache License 2.0）を使っています。")))}
