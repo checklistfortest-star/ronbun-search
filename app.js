@@ -1,4 +1,4 @@
-import{setSynonyms,search,ranges,clean,fold}from"./search.js";
+import{setSynonyms,search,ranges,clean,fold,dropRefs}from"./search.js";
 import*as S from"./store.js";
 import{readPages,viewer}from"./pdf.js";
 const $=document.getElementById("app"),nav=document.getElementById("nav"),toastEl=document.getElementById("toast");
@@ -24,9 +24,9 @@ async function refresh(){
   have=new Set(ks);const known=new Set(DATA.papers.map(p=>p.sha));docs=[];
   for(const p of DATA.papers){let pages=null;try{pages=await S.get("text",p.sha)}catch{}
     if(!pages&&p.text)try{const r=await fetch(p.text);if(r.ok)pages=await r.json()}catch{}
-    docs.push({...p,p,title:[p.title,p.title_ja].join("\n"),terms:[...p.terms,...p.areas,p.type,p.journal,p.year,p.authors].join("\n"),points:p.points.map(x=>x.t).join("\n"),body:flat(p),pages})}
+    docs.push({...p,p,title:[p.title,p.title_ja].join("\n"),terms:[...p.terms,...p.areas,p.type,p.journal,p.year,p.authors].join("\n"),points:p.points.map(x=>x.t).join("\n"),body:flat(p),pages:dropRefs(pages)})}
   for(const k of ks)if(!known.has(k)){const m=metas.get(k)||{name:"名前のないPDF",added:""};
-    docs.push({id:"local-"+k.slice(0,16),sha:k,local:true,p:null,title:m.name,name:m.name,added:m.added,areas:["解説待ち"],type:"",terms:"",points:"",body:"",year:0,journal:"",pages:await S.get("text",k)})}
+    docs.push({id:"local-"+k.slice(0,16),sha:k,local:true,p:null,title:m.name,name:m.name,added:m.added,areas:["解説待ち"],type:"",terms:"",points:"",body:"",year:0,journal:"",pages:dropRefs(await S.get("text",k))})}
   return err}
 async function autoSave(){if(!navigator.onLine)return;let n=0;for(const d of docs)if(d.p&&d.p.pdf&&!have.has(d.sha))try{await fetchPdf(d);n++}catch{}if(n)toast(`原文${n}本を端末に保存しました`)}
 const sha=async b=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -71,6 +71,7 @@ function results(out){
 function snip(t,cs){const r=ranges(cs,t);if(!r.length)return"";let a=Math.max(0,r[0][0]-50);const b=Math.min(t.length,a+170);if(a){const s=t.indexOf(" ",a);if(s>0&&s<r[0][0])a=s+1}return[a?"…":"",...mk(t.slice(a,b),cs),b<t.length?"…":""]}
 function why(d,cs){const l=d.body.split("\n").find(x=>ranges(cs,x).length);return l&&h("p",{class:"gist"},"解説：",snip(l,cs))}
 
+const src=x=>x.u&&h("a",{class:"pg",href:x.u,target:"_blank",rel:"noopener noreferrer"},"出典");
 const pg=(d,ps)=>(ps||[]).map(n=>h("button",{class:"pg",onclick:()=>location.hash=`#/pdf/${d.id}/${n}`,"aria-label":`原文の${n}ページを開く`},`原文 p.${n}`));
 function paper(d){const p=d.p,bk=h("a",{class:"link",href:"#/",onclick:e=>{if(history.length>1){e.preventDefault();history.back()}}},"戻る");
   if(!p)return show(bk,h("h1",{},d.name),h("p",{class:"sub"},"解説はまだありません。このPDFをClaudeに送ると、解説と分類が付きます。"),h("a",{class:"btn",href:`#/pdf/${d.id}/1`},"原文を読む"),h("button",{class:"btn ghost",onclick:()=>del(d)},"端末から削除"));
@@ -79,8 +80,8 @@ function paper(d){const p=d.p,bk=h("a",{class:"link",href:"#/",onclick:e=>{if(hi
     h("ol",{class:"points"},p.points.map(x=>h("li",{},x.t,pg(d,x.p)))),
     can?h("a",{class:"btn",href:`#/pdf/${d.id}/1`},"原文を読む"):h("a",{class:"btn",href:"#/import"},"原文のPDFを取り込む"),
     h("a",{class:"btn ghost",href:p.url,target:"_blank",rel:"noopener noreferrer"},"出版社のページを開く"),
-    h("div",{class:"body"},p.sections.map(s=>[h("h2",{},s.h),s.table&&h("div",{class:"tw"},h("table",{},s.table.map(r=>h("tr",{},h("th",{scope:"row"},r.k),h("td",{},r.t,pg(d,r.p)))))),
-      s.items&&(s.list?h("ul",{},s.items.map(x=>h("li",{},x.t,pg(d,x.p)))):s.items.map(x=>h("p",{},x.t,pg(d,x.p))))])),
+    h("div",{class:"body"},p.sections.map(s=>[h("h2",{},s.h),s.table&&h("div",{class:"tw"},h("table",{},s.table.map(r=>h("tr",{},h("th",{scope:"row"},r.k),h("td",{},r.t,pg(d,r.p),src(r)))))),
+      s.items&&(s.list?h("ul",{},s.items.map(x=>h("li",{},x.t,pg(d,x.p),src(x)))):s.items.map(x=>h("p",{},x.t,pg(d,x.p),src(x))))])),
     h("p",{class:"sub"},`解説はAIが作成しました（${p.added}）。診療に使う前に原文を確認してください。`,p.license?` 原文のライセンス：${p.license}。`:""),
     have.has(d.sha)&&h("button",{class:"link",onclick:()=>del(d)},"端末に保存した原文を削除"))}
 async function del(d){if(!confirm("この端末に保存した原文を削除しますか？"))return;try{await S.remove(d.sha);await refresh();toast("削除しました");d.p?route():location.hash="#/"}catch(e){toast("削除できませんでした")}}
@@ -96,12 +97,12 @@ async function original(d,n){const me=gen;document.body.classList.add("pdf");con
 
 // 同じ論文か：ファイルが同一、またはページ数が同じで冒頭にタイトルがある
 const norm=s=>fold(clean(s)).replace(/[^a-z0-9぀-鿿]/g,"");
-const same=text=>{const t=norm(text.slice(0,2).join(" "));return DATA.papers.find(x=>x.pages_n===text.length&&norm(x.title).length>20&&t.includes(norm(x.title)))};
+const same=text=>{const t=norm(text.slice(0,2).join(" "));return DATA.papers.find(x=>{const n=norm(x.title);return x.pages_n===text.length&&t.includes(n)&&(n.length>20||t.includes(norm(x.journal))&&t.includes(String(x.year))&&t.includes(norm(x.authors.split(/[ ,]/)[0])))})};
 async function importFile(f){const b=await f.arrayBuffer();if(new TextDecoder("latin1").decode(b.slice(0,1024)).indexOf("%PDF-")<0)throw new Error("PDFではありません");
-  let k=await sha(b);if(have.has(k))return"保存済みです";let text=null;try{text=await readPages(b)}catch(e){throw new Error(e.name==="PasswordException"?"パスワード付きのPDFは読めません":"PDFを読めませんでした")}
+  let k=await sha(b);if(have.has(k))return"保存済みです";let text=null,title="";try{({pages:text,title}=await readPages(b))}catch(e){throw new Error(e.name==="PasswordException"?"パスワード付きのPDFは読めません":"PDFを読めませんでした")}
   let p=DATA.papers.find(x=>x.sha===k);if(!p){p=same(text);if(p){k=p.sha;if(have.has(k))return"保存済みです"}}
-  const empty=text.join("").length<text.length*15;await S.savePaper(k,b,text,{name:f.name.normalize("NFC").replace(/\.pdf$/i,""),added:new Date().toLocaleDateString("sv")});have.add(k);
-  return(p?`「${p.title_ja}」の原文として保存しました`:"保存しました（解説待ち）")+(empty?"。文字情報がないPDFなので、本文は検索できません":"")}
+  const empty=text.join("").length<text.length*15;await S.savePaper(k,b,text,{name:p?p.title:title||f.name.normalize("NFC").replace(/\.pdf$/i,""),added:new Date().toLocaleDateString("sv")});have.add(k);
+  return(p?`「${p.title_ja}」の原文として保存しました`:`「${title||f.name.replace(/\.pdf$/i,"")}」として保存しました（解説待ち）`)+(empty?"。文字情報がないPDFなので、本文は検索できません":"")}
 let busy=false;
 async function imports(){const me=gen,log=h("div",{"aria-live":"polite"}),inp=h("input",{type:"file",accept:"application/pdf,.pdf",multiple:true,hidden:true}),info=h("p",{class:"sub"},"");
   const take=async fs=>{fs=[...fs];if(!fs.length)return;if(busy)return toast("取り込み中です。終わるまでお待ちください");busy=true;log.replaceChildren();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -115,7 +116,7 @@ async function imports(){const me=gen,log=h("div",{"aria-live":"polite"}),inp=h(
 
 function about(){show(h("h1",{},"使い方"),h("div",{class:"body"},
   h("h2",{},"ホーム画面に置く"),h("p",{},"iPhoneではSafariで開き、共有ボタンから「ホーム画面に追加」を選びます。原文の取り込みは、追加したアイコンから開いて行ってください。Safariで取り込んだ原文は、ホーム画面のアプリには引き継がれません。"),
-  h("h2",{},"論文を増やす"),h("p",{},"PDFをClaudeとのトークに送ると、解説と分類が付いてこのアプリに届きます。急ぐときは「取り込み」で先に保存すれば、解説がなくても本文を検索できます。後から解説が届くと、自動で結び付きます。"),
+  h("h2",{},"論文を増やす"),h("p",{},"PDFをClaudeとのトークに送ると、解説と分類が付いてこのアプリに届きます。保存名は、元のファイル名に関係なく論文のタイトルになります。急ぐときは「取り込み」で先に保存すれば、解説がなくても本文を検索できます。後から解説が届くと、自動で結び付きます。"),
   h("h2",{},"原文の扱い"),h("ul",{},h("li",{},"自由に再配布できる論文は、原文をこのアプリで公開しています。"),h("li",{},"それ以外の論文は、解説だけを公開しています。原文は、持っている人が自分の端末に取り込んだときだけ読めます。")),
   h("h2",{},"オフラインで使う"),h("p",{},"一度開けば、一覧、解説、検索は電波がなくても使えます。原文は、この端末に保存したものを読めます。端末やアプリを消すと保存した原文も消えるため、元のPDFは別の場所にも残してください。"),
   h("p",{class:"sub"},"PDFの表示にはMozillaのPDF.js（Apache License 2.0）を使っています。")))}

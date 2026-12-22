@@ -2,8 +2,15 @@ import{clean}from"./search.js";
 let lib;const U=p=>new URL(p,import.meta.url).href;
 const load=()=>lib||(lib=import("./vendor/pdf.min.mjs").then(m=>{m.GlobalWorkerOptions.workerSrc=U("vendor/pdf.worker.min.mjs");return m}).catch(e=>{lib=null;throw e}));
 export async function openPdf(buf){const m=await load();return m.getDocument({data:new Uint8Array(buf.slice(0)),cMapUrl:U("vendor/cmaps/"),cMapPacked:true,standardFontDataUrl:U("vendor/standard_fonts/"),wasmUrl:U("vendor/wasm/"),isEvalSupported:false}).promise}
-export async function readPages(buf){const d=await openPdf(buf);try{const o=[];for(let i=1;i<=d.numPages;i++){const p=await d.getPage(i),c=await p.getTextContent();
-  o.push(clean(c.items.map(x=>(x.str||"")+(x.hasEOL?"\n":"")).join("")));p.cleanup()}return o}finally{d.destroy()}}
+// 論文のタイトル：PDFの登録情報を優先し、なければ1ページ目で最も大きい文字の行を使う
+const plain=s=>clean(s||"").replace(/\s*[*†‡§]+$/,"");
+const okTitle=s=>s.length>=8&&s.length<=300&&/[a-zぁ-んァ-ヶ一-鿿]{2}/i.test(s)&&!/\.(pdf|docx?|indd|tex|qxd)$|^(untitled|microsoft|doi:|pii|10\.\d{4}|title$)|^\S*\d\S*$/i.test(s);
+function bigText(items){const L=[];for(const x of items){if(!(x.str||"").trim())continue;const z=Math.round(Math.hypot(x.transform[2],x.transform[3])*2)/2,y=x.transform[5],l=L[L.length-1];
+    if(l&&l.z===z&&Math.abs(l.y-y)<=z*1.7){l.s+=(Math.abs(l.y-y)<2&&(x.transform[4]-l.x)<z*.15?"":" ")+x.str;l.y=y;l.x=x.transform[4]+x.width}else L.push({z,y,x:x.transform[4]+x.width,s:x.str})}
+  return L.map(l=>({z:l.z,s:plain(l.s)})).filter(l=>okTitle(l.s)&&!/^(review|article|articles|original|research|open access|the lancet|jama|critical care|new england)\b.{0,25}$/i.test(l.s)).sort((a,b)=>b.z-a.z)[0]?.s||""}
+export async function readPages(buf){const d=await openPdf(buf);try{const o=[];const meta=await d.getMetadata().catch(()=>null);let t=plain(meta&&meta.info&&meta.info.Title);if(!okTitle(t))t="";for(let i=1;i<=d.numPages;i++){const p=await d.getPage(i),c=await p.getTextContent();
+  if(i===1&&!t)t=bigText(c.items);
+  o.push(clean(c.items.map(x=>(x.str||"")+(x.hasEOL?"\n":"")).join("")));p.cleanup()}return{pages:o,title:t}}finally{d.destroy()}}
 // 見えている付近のページだけを描く（iPhoneのメモリ節約のため、離れたページは消す）
 export async function viewer(root,buf,start,onPage){const d=await openPdf(buf),W=[];let zoom=1,dead=false;
   const first=(await d.getPage(1)).getViewport({scale:1}),base=()=>Math.min(root.clientWidth,1000);
