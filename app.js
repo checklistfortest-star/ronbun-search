@@ -23,8 +23,10 @@ const flat=p=>[p.points.map(x=>x.t),p.sections.map(s=>[s.h,(s.items||[]).map(x=>
 
 async function boot(){
   const r=await fetch("papers.json");if(!r.ok)throw new Error("論文の一覧を読めませんでした");DATA=await r.json();setSynonyms(DATA.synonyms);await refresh();
-  if("serviceWorker"in navigator&&location.protocol!=="file:"){const old=navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js").catch(()=>{});
-    navigator.serviceWorker.addEventListener("controllerchange",()=>{if(old)toast("新しい論文が届きました。開き直すと表示されます")})}
+  if("serviceWorker"in navigator&&location.protocol!=="file:"){const old=navigator.serviceWorker.controller;const reg=navigator.serviceWorker.register("sw.js").catch(()=>null);
+    // スマホでは閉じずに戻るだけのことが多いので、戻るたびに新しい版を確かめる
+    document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&navigator.onLine)try{await(await reg).update()}catch{}});
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{if(old&&!document.querySelector(".upd"))document.body.append(h("button",{class:"upd",role:"status",onclick:()=>location.reload()},"新しい解説が届きました。押すと切り替わります"))})}
   addEventListener("hashchange",route);route();
   if(standalone())autoSave()}
 const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
