@@ -105,7 +105,6 @@ function paper(d){const p=d.p,bk=h("a",{class:"link",href:"#/",onclick:e=>{if(hi
   const can=have.has(d.sha)||p.pdf;const nw=p.sections.some(x=>x.part),of=k=>p.sections.filter(x=>x.part===k),rel=(p.related||[]).map(x=>[docs.find(y=>y.id===x.id),x.t]).filter(x=>x[0]);
   show(h("div",{class:"top"},bk,rdBtn(d)),can?h("a",{class:"btn first",href:`#/pdf/${d.id}/1`},"原文を読む"):h("a",{class:"btn first",href:"#/import"},"原文のPDFを取り込む"),h("h1",{},p.title_ja),h("p",{class:"en",lang:"en"},p.title),h("p",{class:"meta"},p.authors,h("br"),meta(d)),
     nw?[h("div",{class:"one"},h("b",{},"Short summary"),h("p",{},p.points[0].t)),h("div",{class:"body"},of("glance").map(x=>sect(d,x,"h2"))),h("p",{class:"gap"})]:h("ol",{class:"points"},p.points.map(x=>h("li",{},x.t,pg(d,x.p)))),
-    h("a",{class:"btn ghost",href:p.url,target:"_blank",rel:"noopener noreferrer"},"出版社のページを開く"),
     h("div",{class:"body"},nw?["read","note","after"].map(k=>of(k).length?[PART[k]&&h("h2",{class:"part"},PART[k]),of(k).map(x=>sect(d,x,k==="after"?"h2":"h3"))]:""):p.sections.map(x=>sect(d,x,"h2"))),
     rel.length?[h("h2",{},"関連する論文"),h("ul",{class:"list rel"},rel.map(([r,t])=>h("li",{},h("a",{class:"ttl",href:"#/p/"+r.id},r.p.title_ja),h("div",{class:"meta"},meta(r)),h("p",{class:"gist"},t))))]:"",
     rdBtn(d,1),
@@ -117,7 +116,7 @@ async function original(d,n){const me=gen;document.body.classList.add("pdf");con
   const act=f=>()=>view&&f(view);
   show(h("div",{class:"pbar"},h("button",{onclick:()=>history.length>1?history.back():location.hash="#/p/"+d.id},"戻る"),h("button",{"aria-label":"前のページ",onclick:act(v=>v.go(v.page()-1))},"前"),no,h("button",{"aria-label":"次のページ",onclick:act(v=>v.go(v.page()+1))},"次"),h("button",{"aria-label":"縮小",onclick:act(v=>v.zoom(1/1.4))},"−"),h("button",{"aria-label":"拡大",onclick:act(v=>v.zoom(1.4))},"＋")),pages);
   no.addEventListener("click",act(v=>{const x=parseInt(prompt("何ページへ移動しますか？",v.page())||"",10);if(x)v.go(x)}));scrollTo(0,0);
-  try{let b=await S.get("pdf",d.sha).catch(()=>null);if(!b){if(!d.p.pdf){if(me===gen)pages.replaceChildren(h("div",{style:"padding:24px 16px"},h("p",{},"この論文の原文は、まだこの端末にありません。PDFをお持ちなら取り込むと読めます。"),h("a",{class:"btn",href:"#/import"},"PDFを取り込む"),h("a",{class:"btn ghost",href:d.p.url,target:"_blank",rel:"noopener noreferrer"},"出版社のページを開く")));return}b=await fetchPdf(d)}
+  try{let b=await S.get("pdf",d.sha).catch(()=>null);if(!b){if(!d.p.pdf){if(me===gen)pages.replaceChildren(h("div",{style:"padding:24px 16px"},h("p",{},"この論文の原文は、まだこの端末にありません。PDFをお持ちなら取り込むと読めます。"),h("a",{class:"btn",href:"#/import"},"PDFを取り込む")));return}b=await fetchPdf(d)}
     if(me!==gen)return;pages.replaceChildren();const v=await viewer(pages,b,n,(i,t)=>{no.textContent=`${i} / ${t}`;history.replaceState(null,"",`#/pdf/${d.id}/${i}`);cur=location.hash});
     if(me!==gen)v.close();else view=v}
   catch(e){if(me===gen)pages.replaceChildren(h("div",{style:"padding:24px 16px"},h("p",{class:"err"},navigator.onLine?"原文を開けませんでした。":"オフラインで、原文がまだ保存されていません。電波のある場所で一度開くと、次からオフラインでも読めます。"),h("p",{class:"sub"},String(e&&e.message||e))))}}
