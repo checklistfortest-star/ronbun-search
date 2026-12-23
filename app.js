@@ -101,11 +101,10 @@ function sect(d,s,n){const c=x=>[x.t,pg(d,x.p),src(x)];return[!(s.part==="note")
   s.table&&(s.part==="note"?h("ul",{class:"notes"},s.table.map(x=>h("li",{},h("b",{},x.k),h("p",{},c(x))))):h("div",{class:"tw"},h("table",{},s.table.map(r=>h("tr",{},h("th",{scope:"row"},r.k),h("td",{},c(r))))))),
   s.items&&(s.list?h("ul",{},s.items.map(x=>h("li",{},c(x)))):s.items.map(x=>h("p",{},c(x))))]}
 function paper(d){const p=d.p,bk=h("a",{class:"link",href:"#/",onclick:e=>{if(history.length>1){e.preventDefault();history.back()}}},"戻る");
-  if(!p)return show(bk,h("h1",{},d.name),h("p",{class:"sub"},"解説はまだありません。このPDFをClaudeに送ると、解説と分類が付きます。"),rdBtn(d,1),h("a",{class:"btn",href:`#/pdf/${d.id}/1`},"原文を読む"),h("button",{class:"btn ghost",onclick:()=>del(d)},"端末から削除"));
+  if(!p)return show(bk,h("a",{class:"btn first",href:`#/pdf/${d.id}/1`},"原文を読む"),h("h1",{},d.name),h("p",{class:"sub"},"解説はまだありません。このPDFをClaudeに送ると、解説と分類が付きます。"),rdBtn(d,1),h("button",{class:"btn ghost",onclick:()=>del(d)},"端末から削除"));
   const can=have.has(d.sha)||p.pdf;const nw=p.sections.some(x=>x.part),of=k=>p.sections.filter(x=>x.part===k),rel=(p.related||[]).map(x=>[docs.find(y=>y.id===x.id),x.t]).filter(x=>x[0]);
-  show(h("div",{class:"top"},bk,rdBtn(d)),h("h1",{},p.title_ja),h("p",{class:"en",lang:"en"},p.title),h("p",{class:"meta"},p.authors,h("br"),meta(d)),
+  show(h("div",{class:"top"},bk,rdBtn(d)),can?h("a",{class:"btn first",href:`#/pdf/${d.id}/1`},"原文を読む"):h("a",{class:"btn first",href:"#/import"},"原文のPDFを取り込む"),h("h1",{},p.title_ja),h("p",{class:"en",lang:"en"},p.title),h("p",{class:"meta"},p.authors,h("br"),meta(d)),
     nw?[h("div",{class:"one"},h("b",{},"Short summary"),h("p",{},p.points[0].t)),h("div",{class:"body"},of("glance").map(x=>sect(d,x,"h2"))),h("p",{class:"gap"})]:h("ol",{class:"points"},p.points.map(x=>h("li",{},x.t,pg(d,x.p)))),
-    can?h("a",{class:"btn",href:`#/pdf/${d.id}/1`},"原文を読む"):h("a",{class:"btn",href:"#/import"},"原文のPDFを取り込む"),
     h("a",{class:"btn ghost",href:p.url,target:"_blank",rel:"noopener noreferrer"},"出版社のページを開く"),
     h("div",{class:"body"},nw?["read","note","after"].map(k=>of(k).length?[PART[k]&&h("h2",{class:"part"},PART[k]),of(k).map(x=>sect(d,x,k==="after"?"h2":"h3"))]:""):p.sections.map(x=>sect(d,x,"h2"))),
     rel.length?[h("h2",{},"関連する論文"),h("ul",{class:"list rel"},rel.map(([r,t])=>h("li",{},h("a",{class:"ttl",href:"#/p/"+r.id},r.p.title_ja),h("div",{class:"meta"},meta(r)),h("p",{class:"gist"},t))))]:"",

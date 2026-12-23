@@ -40,6 +40,7 @@ mark{background:var(--hit);color:inherit;border-radius:2px}
 .sbox{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;padding-top:max(8px,env(safe-area-inset-top))}
 .sbox input{width:100%;min-height:52px;font-size:17px;padding:8px 14px;border:1.5px solid var(--main);border-radius:10px;background:var(--card);appearance:none}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:1px solid var(--main);border-radius:10px;background:var(--main);color:var(--on);font-weight:600;font-size:17px;padding:10px 16px;text-decoration:none;margin:0 0 10px}
+.btn.first{margin:4px 0 16px}
 .btn.ghost{background:var(--card);color:var(--main);border-color:var(--line);font-size:16px}
 .link{border:0;background:none;color:var(--main);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center}
 .points{margin:16px 0;padding:14px 16px 14px 36px;background:var(--soft);border-radius:10px}.points li+li{margin-top:6px}
