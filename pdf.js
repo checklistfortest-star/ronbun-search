@@ -27,3 +27,7 @@ export async function viewer(root,buf,start,onPage){const d=await openPdf(buf),W
   const rs=()=>{const n=cur;size();W.forEach(w=>{if(w.done){w.done=0;draw(w)}});go(n)};let lastW=innerWidth;const rz=()=>{if(innerWidth!==lastW){lastW=innerWidth;rs()}};
   addEventListener("scroll",sc,{passive:true});addEventListener("resize",rz);go(start);
   return{go,page:()=>cur,zoom(f){const z=Math.max(1,Math.min(4,zoom*f));if(z!==zoom){zoom=z;rs()}},close(){dead=true;io.disconnect();removeEventListener("scroll",sc);removeEventListener("resize",rz);W.forEach(drop);d.destroy()}}}
+// 原文の図：端末にあるPDFの1ページから、図の部分だけを描く（図そのものは公開データに含めない）
+export async function crop(buf,n,[x0,y0,x1,y1],w){const d=await openPdf(buf);try{const p=await d.getPage(n),v=p.getViewport({scale:1}),bw=(x1-x0)*v.width,bh=(y1-y0)*v.height;
+  const s=Math.min(Math.max(w*Math.min(devicePixelRatio||1,3),1100)/bw,Math.sqrt(6e6/(bw*bh))),vp=p.getViewport({scale:s,offsetX:-x0*v.width*s,offsetY:-y0*v.height*s}),c=document.createElement("canvas");
+  c.width=Math.round(bw*s);c.height=Math.round(bh*s);await p.render({canvas:c,viewport:vp}).promise;return c}finally{d.destroy()}}

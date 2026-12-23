@@ -1,6 +1,6 @@
 import{setSynonyms,search,ranges,clean,fold,dropRefs}from"./search.js";
 import*as S from"./store.js";
-import{readPages,viewer}from"./pdf.js";
+import{readPages,viewer,crop}from"./pdf.js";
 const $=document.getElementById("app"),nav=document.getElementById("nav"),toastEl=document.getElementById("toast");
 // 画面の文字はすべてtextContentで入れる（論文由来の文字をHTMLとして解釈させない）
 function h(t,a,...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(n==="class")e.className=v;else e.setAttribute(n,v===true?"":v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false));return e}
@@ -19,7 +19,7 @@ function mergeReads(text){let j;try{j=JSON.parse(text.trim())}catch{}if(!j||j.ap
 const paint=(b,on)=>{b.setAttribute("aria-pressed",String(on));b.lastChild.textContent=on?"読んだ":"未読"};
 function rdBtn(d,big){const b=h("button",{class:"rd"+(big?" big":""),"data-rd":d.id,"aria-label":`読んだ印：${d.local?d.name:d.title_ja}`,onclick:()=>{const on=!isRead(d);try{setRead(d.id,on)}catch{return toast("端末に保存できず、印を付けられませんでした")}
   document.querySelectorAll("[data-rd]").forEach(x=>x.dataset.rd===d.id&&paint(x,on));if(onRead)onRead()}},h("span",{class:"ck","aria-hidden":"true"}),h("span",{}));paint(b,isRead(d));return b}
-const flat=p=>[p.points.map(x=>x.t),p.sections.map(s=>[s.h,(s.items||[]).map(x=>x.t),(s.table||[]).map(r=>[r.k,r.t])])].flat(9).join("\n");
+const flat=p=>[p.points.map(x=>x.t),p.sections.map(s=>[s.h,(s.items||[]).map(x=>x.t),[...(s.table||[]),...(s.steps||[]),...(s.bars||[])].map(r=>[r.k,r.t])])].flat(9).join("\n");
 
 async function boot(){
   const r=await fetch("papers.json");if(!r.ok)throw new Error("論文の一覧を読めませんでした");DATA=await r.json();setSynonyms(DATA.synonyms);await refresh();
@@ -86,15 +86,29 @@ function why(d,cs){const l=d.body.split("\n").find(x=>ranges(cs,x).length);retur
 
 const src=x=>x.u&&h("a",{class:"pg",href:x.u,target:"_blank",rel:"noopener noreferrer"},"出典");
 const pg=(d,ps)=>(ps||[]).map(n=>h("button",{class:"pg",onclick:()=>location.hash=`#/pdf/${d.id}/${n}`,"aria-label":`原文の${n}ページを開く`},`原文 p.${n}`));
+const BAR=(x,g)=>h("div",{class:"bar"},h("div",{class:"bk"},x.k),[["a",0],["b",1]].map(([c,i])=>h("div",{class:"br"},h("span",{class:"bn"},g[c]),h("span",{class:"bt"},h("i",{class:c,style:`width:${x.v[i]/g.max*100}%`})),h("span",{class:"bv"},x.v[i]+g.u))));
+const PART={read:"詳細",note:"Limitation"};
+// 原文の図。端末に取り込んだPDFから切り出して見せる
+function figure(d,f){const box=h("button",{class:"figb",style:`aspect-ratio:${f.r}`,"aria-label":`図を原文の${f.p}ページで開く`,onclick:()=>location.hash=`#/pdf/${d.id}/${f.p}`},h("span",{class:"sub"},"図を読み込んでいます")),me=gen;
+  const need=()=>box.replaceWith(h("div",{class:"fign"},h("p",{},"この図は、原文のPDFを取り込むと表示されます。"),h("a",{class:"link",href:"#/import"},"PDFを取り込む")));
+  if(!have.has(d.sha)&&!d.p.pdf)setTimeout(need);
+  else{const io=new IntersectionObserver(async es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();try{const b=await S.get("pdf",d.sha).catch(()=>null)||(d.p.pdf?await fetchPdf(d):null);if(me!==gen)return;if(!b)return need();const c=await crop(b,f.p,f.box,box.clientWidth);if(me===gen)box.replaceChildren(c)}catch(e){if(me===gen)box.replaceChildren(h("span",{class:"sub"},"図を表示できませんでした。押すと原文を開きます。"))}},{rootMargin:"300px"});io.observe(box)}
+  return h("figure",{},box,h("figcaption",{},f.t,pg(d,[f.p])))}
+function sect(d,s,n){const c=x=>[x.t,pg(d,x.p),src(x)];return[!(s.part==="note")&&h(n,{},s.h),
+  s.fig&&s.fig.map(f=>figure(d,f)),
+  s.bars&&h("div",{class:"bars"},s.bars.map(x=>[BAR(x,s.axis),h("div",{class:"bp"},pg(d,x.p))]),h("p",{class:"sub"},"論文の数値をもとに作った図です。")),
+  s.steps&&h("ol",{class:"steps"},s.steps.map(x=>h("li",{},h("b",{},x.k),h("p",{},c(x))))),
+  s.table&&(s.part==="note"?h("ul",{class:"notes"},s.table.map(x=>h("li",{},h("b",{},x.k),h("p",{},c(x))))):h("div",{class:"tw"},h("table",{},s.table.map(r=>h("tr",{},h("th",{scope:"row"},r.k),h("td",{},c(r))))))),
+  s.items&&(s.list?h("ul",{},s.items.map(x=>h("li",{},c(x)))):s.items.map(x=>h("p",{},c(x))))]}
 function paper(d){const p=d.p,bk=h("a",{class:"link",href:"#/",onclick:e=>{if(history.length>1){e.preventDefault();history.back()}}},"戻る");
   if(!p)return show(bk,h("h1",{},d.name),h("p",{class:"sub"},"解説はまだありません。このPDFをClaudeに送ると、解説と分類が付きます。"),rdBtn(d,1),h("a",{class:"btn",href:`#/pdf/${d.id}/1`},"原文を読む"),h("button",{class:"btn ghost",onclick:()=>del(d)},"端末から削除"));
-  const can=have.has(d.sha)||p.pdf;
+  const can=have.has(d.sha)||p.pdf;const nw=p.sections.some(x=>x.part),of=k=>p.sections.filter(x=>x.part===k),rel=(p.related||[]).map(x=>[docs.find(y=>y.id===x.id),x.t]).filter(x=>x[0]);
   show(h("div",{class:"top"},bk,rdBtn(d)),h("h1",{},p.title_ja),h("p",{class:"en",lang:"en"},p.title),h("p",{class:"meta"},p.authors,h("br"),meta(d)),
-    h("ol",{class:"points"},p.points.map(x=>h("li",{},x.t,pg(d,x.p)))),
+    nw?[h("div",{class:"one"},h("b",{},"Short summary"),h("p",{},p.points[0].t)),h("div",{class:"body"},of("glance").map(x=>sect(d,x,"h2"))),h("p",{class:"gap"})]:h("ol",{class:"points"},p.points.map(x=>h("li",{},x.t,pg(d,x.p)))),
     can?h("a",{class:"btn",href:`#/pdf/${d.id}/1`},"原文を読む"):h("a",{class:"btn",href:"#/import"},"原文のPDFを取り込む"),
     h("a",{class:"btn ghost",href:p.url,target:"_blank",rel:"noopener noreferrer"},"出版社のページを開く"),
-    h("div",{class:"body"},p.sections.map(s=>[h("h2",{},s.h),s.table&&h("div",{class:"tw"},h("table",{},s.table.map(r=>h("tr",{},h("th",{scope:"row"},r.k),h("td",{},r.t,pg(d,r.p),src(r)))))),
-      s.items&&(s.list?h("ul",{},s.items.map(x=>h("li",{},x.t,pg(d,x.p),src(x)))):s.items.map(x=>h("p",{},x.t,pg(d,x.p),src(x))))])),
+    h("div",{class:"body"},nw?["read","note","after"].map(k=>of(k).length?[PART[k]&&h("h2",{class:"part"},PART[k]),of(k).map(x=>sect(d,x,k==="after"?"h2":"h3"))]:""):p.sections.map(x=>sect(d,x,"h2"))),
+    rel.length?[h("h2",{},"関連する論文"),h("ul",{class:"list rel"},rel.map(([r,t])=>h("li",{},h("a",{class:"ttl",href:"#/p/"+r.id},r.p.title_ja),h("div",{class:"meta"},meta(r)),h("p",{class:"gist"},t))))]:"",
     rdBtn(d,1),
     h("p",{class:"sub"},`解説はAIが作成しました（${p.added}）。診療に使う前に原文を確認してください。`,p.license?` 原文のライセンス：${p.license}。`:""),
     have.has(d.sha)&&h("button",{class:"link",onclick:()=>del(d)},"端末に保存した原文を削除"))}
