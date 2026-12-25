@@ -1,4 +1,5 @@
-// 原文に引くマーカー。線は端末の中（PDFとは別のIndexedDB）に、原文のsha256ごとに残す。外部へは送らない。
+// 原文に引くマーカー。線は端末の中（PDFとは別のIndexedDB）に、原文のsha256ごとに残す。端末間の連動はsync.js。
+export const hook={change:null};
 // 線1本＝{c:色,w:太さ,p:ページ,d:[x,y,…],t:時刻}。座標はページ幅を2000とした整数。消した線は{x:1,t}として残し、別の端末と合わせても復活させない。
 let db;const open=()=>db||(db=new Promise((ok,ng)=>{const r=indexedDB.open("ronbun-ink",1);r.onupgradeneeded=()=>r.result.createObjectStore("ink");r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();db=null};ok(r.result)};r.onerror=()=>{db=null;ng(r.error)}}));
 const tx=async(mode,f)=>{const d=await open();return new Promise((ok,ng)=>{const t=d.transaction("ink",mode),o=f(t.objectStore("ink"));t.oncomplete=()=>ok(o&&"result"in o?o.result:o);t.onerror=t.onabort=()=>ng(t.error||new Error("保存できませんでした"))})};
@@ -31,7 +32,7 @@ export async function board(root,key,{onMode,onErr}){let S={},on=false,tool="y",
   const line=(e,i,v)=>{const l=el("polyline",{points:pts(v.d),stroke:COL[v.c],"stroke-width":v.w});if(i)l.dataset.i=i;svg(e).append(l);return l};
   const paint=e=>{e.querySelector("svg.ink")?.remove();const p=+e.dataset.n;for(const[i,v]of Object.entries(S))if(!v.x&&v.p===p)line(e,i,v)};
   const repaint=()=>root.querySelectorAll(".page:has(canvas)").forEach(paint);
-  const save=o=>{S=join(S,o)[0];put(key,o).catch(onErr)};
+  const save=o=>{S=join(S,o)[0];put(key,o).then(()=>hook.change&&hook.change()).catch(onErr)};
   const at=(e,ev)=>{const b=e.getBoundingClientRect(),k=2000/b.width;return[(ev.clientX-b.left)*k,(ev.clientY-b.top)*k]};
   const rub=(c,ev)=>{const b=at(c.e,ev),a=c.last||b,k=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12)||1;c.last=b;for(let i=1;i<=k;i++)rub1(c,a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k)};
   const rub1=(c,x,y)=>{const p=+c.e.dataset.n;for(const[i,v]of Object.entries(S))if(!v.x&&v.p===p&&near(v.d,x,y,v.w/2+12)){c.gone.push(v);save({[i]:{x:1,t:Date.now()}});c.e.querySelector(`[data-i="${i}"]`)?.remove()}};
@@ -50,6 +51,6 @@ export async function board(root,key,{onMode,onErr}){let S={},on=false,tool="y",
   const touch=ev=>{if([...ev.changedTouches].some(t=>t.touchType==="stylus")||cur||on&&finger)if(ev.cancelable)ev.preventDefault()};
   const L=[["pointerdown",down],["pointermove",mv],["pointerup",up],["pointercancel",up],["touchstart",touch],["touchmove",touch]];L.forEach(([n,f])=>root.addEventListener(n,f,{passive:false}));
   const set=x=>{on=x;root.classList.toggle("inking",x);onMode(x)};
-  return{paint,set,get on(){return on},tool(t){tool=t},finger(x){finger=x},
+  return{paint,set,async reload(){S=join(S,await load(key))[0];if(!cur)repaint()},get on(){return on},tool(t){tool=t},finger(x){finger=x},
     undo(){const u=undo.pop();if(!u)return false;if(u.add)save({[u.add]:{x:1,t:Date.now()}});else save(Object.fromEntries(u.gone.map(v=>[id(),{...v,t:Date.now()}])));repaint();return true},
     close(){L.forEach(([n,f])=>root.removeEventListener(n,f))}}}
