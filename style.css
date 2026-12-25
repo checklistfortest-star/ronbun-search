@@ -71,6 +71,12 @@ figure{margin:0 0 14px}figcaption{font-size:14px;color:var(--sub);margin-top:6px
 .pdf main{max-width:1100px;padding:0 0 env(safe-area-inset-bottom)}.pdf #nav{display:none}
 .pbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:6px;background:var(--card);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 8px 0}
 .pbar button{min-width:44px;min-height:48px;border:0;background:none;color:var(--main)}.pbar .grow{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+.pbar{flex-wrap:wrap;gap:0 4px}.pbar button{padding:0 4px;white-space:nowrap}@media(max-width:480px){.pbar{gap:0 1px;padding-left:4px;padding-right:4px}.pbar button{font-size:15px;min-width:42px}.pbar .grow{min-width:54px}}.pbar .mb span{padding:1px 3px;background:linear-gradient(#0000 45%,#ffe04a 45%);color:var(--ink)}.pbar .mb[aria-pressed=true]{box-shadow:inset 0 -3px var(--main);font-weight:700}.pbar .mb:disabled{opacity:.4}
+@media(prefers-color-scheme:dark){.pbar .mb span{background:linear-gradient(#0000 45%,#8a7000 45%)}}
+.tools{flex-basis:100%;display:flex;justify-content:center;gap:2px;border-top:1px solid var(--line)}.tools[hidden]{display:none}.pbar .tools button{padding:0 6px;font-size:14px;white-space:nowrap}.tools button[aria-pressed=true]{box-shadow:inset 0 -3px var(--main);font-weight:700}
+.sw{display:block;width:26px;height:26px;margin:auto;border-radius:50%;border:1px solid #0004}.sw.y{background:#ffe04a}.sw.r{background:#ffa3c4}.sw.b{background:#8ed2ff}
+.page{isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ink{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}.ink polyline{fill:none;stroke-linecap:butt;stroke-linejoin:round}.inking{cursor:crosshair}
+.mkd{margin:-6px 0 14px}.mkd[hidden]{display:none}.mkd .pg{margin:4px 0 0 6px;min-height:36px}.nx{margin:0 0 6px}
 .pages{overflow-x:auto}.page{position:relative;margin:8px auto;background:#fff;box-shadow:0 1px 4px #0003;overflow:hidden}.page:not(:has(canvas)){color:#5a6478;font-size:14px;text-align:center;padding-top:40px}.page canvas{display:block;width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 .upd{position:fixed;left:16px;right:16px;bottom:calc(66px + env(safe-area-inset-bottom));max-width:560px;margin:auto;min-height:52px;padding:10px 16px;border:0;border-radius:10px;background:var(--main);color:var(--on);font-size:16px;font-weight:700;line-height:1.5;z-index:8;box-shadow:0 4px 16px rgba(0,0,0,.25)}
