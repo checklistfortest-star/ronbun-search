@@ -1,5 +1,5 @@
-:root{--bg:#f1f3f7;--card:#fff;--ink:#1a2233;--sub:#5a6478;--line:#d3d9e4;--main:#2b4a86;--on:#fff;--soft:#e1e8f5;--hit:#ffe9a3;--ng:#a9321f;--ok:#1d6b3c;--done:#e9f3ec}
-@media(prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b2130;--ink:#e6eaf3;--sub:#a2adc2;--line:#364057;--main:#9dbaf2;--on:#101a30;--soft:#26324b;--hit:#66541a;--ng:#f3a08d;--ok:#8fd6a5;--done:#19291f}}
+:root{--bg:#eef8f3;--card:#fff;--ink:#22303a;--sub:#50616a;--line:#cde0d8;--main:#17734a;--on:#fff;--soft:#dcf1e7;--hit:#ffe58a;--ng:#b3331f;--ok:#1a7043;--done:#e4f6ea;--honey:#fff1c9;--honeyl:#eba91f;--honeyt:#7d5200;--a0:#ff7a66;--a1:#f0a23a;--a2:#ef5b8c;--a3:#e8c21f;--a4:#3fa9e0;--a5:#a77be8;--a6:#58bb5a;--a7:#ff8a3c;--a8:#d472cf;--a9:#d64545;--a10:#2fbcb4;--a11:#8fb82e;--a12:#6d7fe6;--a13:#8a9aa3}
+@media(prefers-color-scheme:dark){:root{--bg:#10201d;--card:#1a2d29;--ink:#e8f3ee;--sub:#a9c0b8;--line:#35524b;--main:#7fdca9;--on:#0c2a1c;--soft:#234039;--hit:#66541a;--ng:#ffab98;--ok:#8fe0ab;--done:#1b3a2a;--honey:#3a3016;--honeyl:#e0a63a;--honeyt:#ffd98a}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
@@ -49,7 +49,7 @@ mark{background:var(--hit);color:inherit;border-radius:2px}
 th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{white-space:nowrap;background:var(--soft)}
 .body ul{padding-left:1.3em;margin:0 0 12px}.body li{margin-bottom:6px}
 /* 一言、図、注意点、関連論文 */
-.one{margin:16px 0;padding:14px 16px 6px;background:var(--soft);border-left:5px solid var(--main);border-radius:0 10px 10px 0}.one b{color:var(--main);font-size:15px;letter-spacing:.02em}.one p{font-size:18px;font-weight:600;line-height:1.7;margin:2px 0 8px}.one .pg{font-weight:400}
+.one{margin:16px 0;padding:14px 18px 6px;background:var(--honey);border-radius:18px}.one b{color:var(--honeyt);font-size:15px;letter-spacing:.02em}.one p{font-size:18px;font-weight:600;line-height:1.7;margin:2px 0 8px}.one .pg{font-weight:400}
 .figb{display:grid;place-items:center;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}.figb canvas{display:block;width:100%;height:auto}.figb .sub{color:#5a6478}
 figure{margin:0 0 14px}figcaption{font-size:14px;color:var(--sub);margin-top:6px}.fign{border:1px dashed var(--line);border-radius:10px;padding:14px 16px 6px;font-size:15px}.fign p{margin:0}
 .gap{margin:20px 0 0}h2.part{font-size:21px;margin-top:36px;padding-top:18px;border-top:2px solid var(--main)}h3{font-size:17px;line-height:1.5;margin:22px 0 6px}
@@ -81,3 +81,53 @@ figure{margin:0 0 14px}figcaption{font-size:14px;color:var(--sub);margin-top:6px
 .pages{overflow-x:auto}.page{position:relative;margin:8px auto;background:#fff;box-shadow:0 1px 4px #0003;overflow:hidden}.page:not(:has(canvas)){color:#5a6478;font-size:14px;text-align:center;padding-top:40px}.page canvas{display:block;width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 .upd{position:fixed;left:16px;right:16px;bottom:calc(66px + env(safe-area-inset-bottom));max-width:560px;margin:auto;min-height:52px;padding:10px 16px;border:0;border-radius:10px;background:var(--main);color:var(--on);font-size:16px;font-weight:700;line-height:1.5;z-index:8;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+
+/* 丸い形と色 */
+h1,h2,h3,.bub,.btn{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+.btn{border-radius:26px}.chip{border-radius:22px;border-color:transparent;padding:6px 14px}.chip[style]:not([aria-pressed=true]){background:color-mix(in srgb,var(--c) 24%,var(--card))}.chip[style]:not([aria-pressed=true]) small{color:inherit;opacity:.8}
+ul.list,.quiz,.bars,.steps li,.notes li,.fign,.figb{border-radius:16px}.rd.big{border-radius:26px}.qc{border-radius:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tag{font-size:13px;line-height:1.5;padding:2px 11px;border-radius:12px;background:color-mix(in srgb,var(--c,var(--line)) 24%,var(--card))}
+li:has(.rd[aria-pressed=true]) .tag{background:color-mix(in srgb,var(--c,var(--line)) 16%,var(--done))}
+h2.part{border-top:4px solid var(--p,var(--main))}h2.part:nth-of-type(2n){--p:var(--honeyl)}h2.part:nth-of-type(3n){--p:var(--a4)}h2.part:last-of-type{--p:var(--a0)}
+/* もちグマ、クマ先生 */
+.art{display:block;line-height:0}.k{width:100%;height:auto;overflow:visible}
+.scene{--s1:#a9e0f5;--s2:#e2f6ee;--h1:#92d39c;--h2:#6fbd82;position:relative;display:flex;align-items:flex-end;height:calc(258px + env(safe-area-inset-top));margin:calc(-16px - env(safe-area-inset-top)) -16px 0;background:linear-gradient(var(--s1),var(--s2));overflow:hidden}
+.scene[data-band=morning]{--s1:#ffd3c2;--s2:#fff3cf;--h1:#a6d98f;--h2:#83c47c}.scene[data-band=evening]{--s1:#f39a7c;--s2:#ffdca0;--h1:#7fb07a;--h2:#5f9670}.scene[data-band=night]{--s1:#26346b;--s2:#5a68a8;--h1:#3f7a66;--h2:#32645a}.scene[data-band=late]{--s1:#141c42;--s2:#35427c;--h1:#2c5850;--h2:#234843}
+@media(prefers-color-scheme:dark){.scene[data-band=morning]{--s1:#7a4f56;--s2:#8f7550;--h1:#3f7350;--h2:#336045}.scene[data-band=day]{--s1:#1d4a69;--s2:#2b6a6b;--h1:#357a57;--h2:#2a6348}.scene[data-band=evening]{--s1:#7a3f45;--s2:#8f6142;--h1:#3b6a50;--h2:#2f5744}}
+@media(min-width:752px){.scene{border-radius:0 0 28px 28px}}
+.sky{position:absolute;inset:auto 0 0;width:100%;height:240px}
+.bear{position:relative;flex:none;width:172px;margin:0 0 16px 2px;padding:0;border:0;background:none}
+.bub{position:relative;background:#fff;color:#22303a;border-radius:20px;padding:12px 16px;font-weight:700;line-height:1.6;white-space:pre-line}
+.scene .bub{flex:1;min-width:0;max-width:360px;align-self:flex-start;margin:calc(22px + env(safe-area-inset-top)) 14px 0 -18px;font-size:16px}
+.scene .bub::after{content:"";position:absolute;left:24px;bottom:-15px;border:solid transparent;border-width:20px 0 0 24px;border-top-color:#fff}
+.today{position:relative;border:0;border-radius:22px;padding:16px 18px 10px;margin:-16px 0 26px}.today h2{color:inherit}
+.pop{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:flex-end;pointer-events:none}.pop .art{width:124px;order:2}.pop .bub{margin:0 -6px 78px 0;font-size:16px;box-shadow:0 3px 14px #0003}
+.ask{display:flex;align-items:flex-start;gap:6px;margin:0 0 14px -6px}.tea{flex:none;width:92px}.ask .bub{flex:1;min-width:0;background:var(--soft);color:inherit;margin-top:4px;white-space:normal}.ask .bub::before{content:"";position:absolute;left:-10px;top:26px;border:solid transparent;border-width:0 12px 16px 0;border-right-color:var(--soft)}.ask .qq{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+@media(prefers-reduced-motion:no-preference){
+.k-eye,.k-gz,.k-ear,.k-yawn,.k-la,.k-ra,.k-page,.k-steam,.k-bubble,.k-z,.k-tw{transform-box:fill-box}
+.k-eye{animation:k-bl 3.4s infinite;transform-origin:center}.k-gz{animation:k-gz 7s infinite}
+.k-br{transform-box:view-box;transform-origin:50% 95%;animation:k-br 3s ease-in-out infinite}
+.k-ear{animation:k-er 5s var(--d,0s) infinite;transform-origin:50% 90%}
+.k-day .k-br{animation:k-bob 1.6s ease-in-out infinite}
+.k-morning .k-br{animation:k-st 4.5s ease-in-out infinite}.k-yawn{transform-origin:center;animation:k-yw 4.5s ease-in-out infinite}.k-morning .k-la,.k-morning .k-ra{transform-origin:50% 90%;animation:k-up 4.5s ease-in-out infinite}
+.k-page{transform-origin:0 50%;animation:k-pg 5s ease-in-out infinite}
+.k-steam{animation:k-sm 2.8s var(--d,0s) ease-in-out infinite}
+.k-night .k-br{animation:k-nod 5s ease-in-out infinite}.k-night .k-eye{animation:k-dz 5s ease-in-out infinite}
+.k-late .k-br{animation:k-slp 4.6s ease-in-out infinite}.k-bubble{transform-origin:0 50%;animation:k-bb 4.6s ease-in-out infinite}.k-z{animation:k-zz 2.8s var(--d,0s) ease-in-out infinite}
+.k-tw{animation:k-tw 3.6s var(--d,0s) ease-in-out infinite}
+.k-s-ask .k-la{transform-origin:90% 95%;animation:k-wv 3s ease-in-out infinite}
+.k-happy .k-la,.k-s-ok .k-la{transform-origin:90% 95%;animation:k-wv .7s ease-in-out infinite}.k-happy .k-ra{transform-origin:10% 95%;animation:k-wv .7s ease-in-out infinite reverse}
+.k-star{animation:k-op .7s ease-in-out infinite alternate}
+.hop{animation:k-hop .5s ease-out 3}.tilt{animation:k-tl .7s ease-in-out}.pop{animation:k-in .3s ease-out}.pop .art{animation:k-hop .5s ease-out .2s 3}
+@keyframes k-bl{0%,60%,66%,72%,100%{transform:scaleY(1)}63%,69%{transform:scaleY(.08)}}
+@keyframes k-dz{0%,30%,78%,100%{transform:scaleY(1)}45%{transform:scaleY(.45)}52%{transform:scaleY(.7)}60%,72%{transform:scaleY(.1)}}
+@keyframes k-gz{0%,30%,78%,100%{transform:none}36%,52%{transform:translate(2.2px,-.6px)}58%,72%{transform:translate(-2.2px,.6px)}}
+@keyframes k-br{50%{transform:scale(1.012,.984)}}@keyframes k-bob{50%{transform:translateY(-4px) scale(.994,1.01)}}
+@keyframes k-er{0%,84%,100%{transform:none}88%,94%{transform:rotate(-9deg)}91%,97%{transform:rotate(7deg)}}
+@keyframes k-st{0%,100%{transform:none}45%,60%{transform:scale(.965,1.05)}}@keyframes k-yw{0%,100%{transform:scale(.6,.35)}45%,60%{transform:scale(1.15,1.2)}}@keyframes k-up{0%,100%{transform:translateY(10px)}45%,60%{transform:translateY(-5px)}}
+@keyframes k-pg{0%,55%,100%{transform:scaleX(0);opacity:0}58%{transform:scaleX(1);opacity:1}76%{transform:scaleX(-1);opacity:1}78%{transform:scaleX(-1);opacity:0}}
+@keyframes k-sm{0%{transform:translateY(6px);opacity:0}50%{opacity:.9}100%{transform:translateY(-8px);opacity:0}}
+@keyframes k-nod{0%,35%,72%,100%{transform:none}60%{transform:rotate(3deg) translateY(3px)}66%{transform:rotate(-1deg)}}
+@keyframes k-slp{50%{transform:scale(1.025,.965)}}@keyframes k-bb{0%,100%{transform:scale(.35)}50%{transform:scale(1.15)}}@keyframes k-zz{0%{transform:translate(-5px,8px);opacity:0}45%{opacity:1}100%{transform:translate(5px,-8px);opacity:0}}
+@keyframes k-tw{50%{opacity:.25}}@keyframes k-wv{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}@keyframes k-op{to{opacity:.35}}
+@keyframes k-hop{50%{transform:translateY(-15px)}}@keyframes k-tl{30%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}@keyframes k-in{from{transform:translateY(60px);opacity:0}}}
