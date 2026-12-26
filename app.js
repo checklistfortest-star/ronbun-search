@@ -101,7 +101,7 @@ function list(){
   const L=docs.filter(d=>(!st.area||d.areas.includes(st.area))&&(!st.type||d.type===st.type)&&(!st.read||(st.read==="読んだ")===isRead(d)));
   const by={added:(a,b)=>(b.added||"").localeCompare(a.added||""),year:(a,b)=>(b.year||0)-(a.year||0),journal:(a,b)=>(a.journal||"~").localeCompare(b.journal||"~")||(b.year||0)-(a.year||0)};L.sort(by[st.sort]||by.added);
   let R=rc();onRead=far=>{const n=rc();R.replaceWith(n);R=n;const e=document.querySelector(".today"),x=e&&today();if(x&&x.d.id!==e.dataset.id){const o=docs.find(d=>d.id===e.dataset.id);e.replaceWith(todayCard(!far&&o&&isRead(o)&&o));if(far&&guide)guide.reset()}};
-  show(scene(),todayCard(),h("h1",{},"論文"),docs.length?[h("div",{class:"top"},h("span",{class:"lab"},"読んだ印"),h("a",{class:"link sm",href:"#/marks"},"端末の連動")),R,h("div",{class:"lab"},"領域"),chips(A,"area"),T.size>0&&[h("div",{class:"lab"},"論文の種類"),chips(T,"type")],
+  show(scene(),todayCard(),h("h1",{class:"paw"},"論文"),docs.length?[h("div",{class:"top"},h("span",{class:"lab"},"読んだ印"),h("a",{class:"link sm",href:"#/marks"},"端末の連動")),R,h("div",{class:"lab"},"領域"),chips(A,"area"),T.size>0&&[h("div",{class:"lab"},"論文の種類"),chips(T,"type")],
     h("div",{class:"row"},h("span",{class:"sub"},`${L.length}本`),h("select",{"aria-label":"並べ替え",onchange:e=>{st.sort=e.target.value;saveUi();list()}},[["added","追加した順"],["year","発行年の新しい順"],["journal","雑誌の順"]].map(([v,t])=>h("option",{value:v,selected:st.sort===v},t)))),
     L.length?h("ul",{class:"list"},L.map(d=>h("li",{},head(d),d.p&&h("p",{class:"gist"},d.p.points[0].t)))):h("p",{class:"empty"},"この組み合わせの論文はありません。")]
   :[h("p",{class:"empty"},"まだ論文がありません。手元のPDFを取り込むと、すぐに本文を検索できます。"),h("a",{class:"btn",href:"#/import"},"PDFを取り込む")])}
@@ -110,14 +110,19 @@ function find(){const out=h("div",{"aria-live":"polite"}),inp=h("input",{type:"s
   let t,comp=false;const go=()=>{q=inp.value;results(out)};
   inp.addEventListener("compositionstart",()=>comp=true);inp.addEventListener("compositionend",()=>{comp=false;go()});
   inp.addEventListener("input",()=>{if(comp)return;clearTimeout(t);t=setTimeout(go,150)});inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)inp.blur()});
-  show(h("h1",{},"検索"),h("div",{class:"sbox"},inp),out);results(out);if(!q&&matchMedia("(hover:hover)").matches)inp.focus()}
+  show(h("h1",{class:"paw"},"検索"),h("div",{class:"sbox"},inp),out);results(out);if(!q&&matchMedia("(hover:hover)").matches)inp.focus()}
+// 検索画面の案内役。言葉を入れる前と、見つからなかったときだけ出す。結果があるときは出さない
+function helper(lost){let i=0;const bub=h("div",{class:"bub",role:"status"},lost?K.LOST:K.FIND[0]),bear=h("button",{class:"bear","aria-label":"もちグマに話しかける",onclick:()=>{if(lost)return;i++;bub.textContent=K.FIND[i%K.FIND.length];bear.classList.remove("hop");void bear.offsetWidth;bear.classList.add("hop")}},art(K.mochi(lost?"lost":"search")));
+  return h("div",{class:"ground"},art(K.field(),"hillb"),bear,bub,art(K.flower(),"flw"))}
+const TRY=["敗血症","消化管出血","肝硬変","心不全","抗菌薬","急性腎障害"];
 function results(out){
   const noText=docs.filter(d=>!d.pages).length;
-  if(!q.trim()){out.replaceChildren(h("p",{class:"sub"},"タイトル、解説、本文から探します。日本語で探しても英語の論文が見つかります。言葉を空白で区切ると、すべてを含む論文に絞れます。"),noText?h("p",{class:"sub"},`${noText}本は、原文を取り込むまで本文が検索されません（タイトルと解説は検索できます）。`):"");return}
+  if(!q.trim()){out.replaceChildren(h("p",{class:"sub"},"タイトル、解説、本文から探します。日本語で探しても英語の論文が見つかります。言葉を空白で区切ると、すべてを含む論文に絞れます。"),noText?h("p",{class:"sub"},`${noText}本は、原文を取り込むまで本文が検索されません（タイトルと解説は検索できます）。`):"",
+    h("div",{class:"lab"},"たとえば"),h("div",{class:"chips"},TRY.map((w,i)=>h("button",{class:"chip",style:`--c:var(--a${[7,3,1,2,6,4][i]})`,onclick:()=>{const e=document.querySelector(".sbox input");e.value=q=w;results(out);scrollTo(0,0)}},w))),helper());return}
   const{cs,res}=search(docs,q),syn=cs.filter(c=>c.syn.length);
   out.replaceChildren(h("div",{class:"row"},h("span",{},`${res.length}本`)),
     ...(syn.length?[h("details",{class:"sub"},h("summary",{},"いっしょに探した言葉"),syn.map(c=>h("p",{},`${c.raw}：${c.syn.join("、")}`)))]:[]),
-    res.length?h("ul",{class:"list"},res.map(({d,pages})=>h("li",{},head(d,cs),!pages.length&&d.body&&why(d,cs),pages.slice(0,2).map(n=>h("button",{class:"snip",onclick:()=>location.hash=`#/pdf/${d.id}/${n}`},h("b",{},`原文 ${n}ページ`),snip(d.pages[n-1],cs))),pages.length>2&&h("div",{class:"meta"},`ほか ${pages.slice(2,12).sort((a,b)=>a-b).join("、")}${pages.length>12?" など":""}ページ`)))):h("p",{class:"empty"},"見つかりませんでした。短い言葉や、別の言い方で試してください。"))}
+    ...(res.length?[h("ul",{class:"list"},res.map(({d,pages})=>h("li",{},head(d,cs),!pages.length&&d.body&&why(d,cs),pages.slice(0,2).map(n=>h("button",{class:"snip",onclick:()=>location.hash=`#/pdf/${d.id}/${n}`},h("b",{},`原文 ${n}ページ`),snip(d.pages[n-1],cs))),pages.length>2&&h("div",{class:"meta"},`ほか ${pages.slice(2,12).sort((a,b)=>a-b).join("、")}${pages.length>12?" など":""}ページ`))))]:[h("p",{class:"empty"},"見つかりませんでした。短い言葉や、別の言い方で試してください。"),helper(1)]))}
 function snip(t,cs){const r=ranges(cs,t);if(!r.length)return"";let a=Math.max(0,r[0][0]-50);const b=Math.min(t.length,a+170);if(a){const s=t.indexOf(" ",a);if(s>0&&s<r[0][0])a=s+1}return[a?"…":"",...mk(t.slice(a,b),cs),b<t.length?"…":""]}
 function why(d,cs){const l=d.body.split("\n").find(x=>ranges(cs,x).length);return l&&h("p",{class:"gist"},"解説：",snip(l,cs))}
 
