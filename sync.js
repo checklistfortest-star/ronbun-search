@@ -3,6 +3,8 @@
 import*as I from"./ink.js";
 const KEY="ronbun-sync-key",SEEN="ronbun-sync-seen",LAST="ronbun-sync-last",API="https://api.github.com/repos/";
 export const OWNER=location.hostname.endsWith(".github.io")?location.hostname.split(".")[0]:"checklistfortest-star",REPO="ronbun-sync";
+// 名前、期限、権限を入れた状態で開く。どのリポジトリに使うかだけは、GitHubの画面で本人が選ぶ
+export const NEWKEY=`https://github.com/settings/personal-access-tokens/new?name=${REPO}&description=ronbun+file+app&target_name=${OWNER}&expires_in=366&contents=write`;
 let app=null,busy=null,again=false,timer=0,dirty=false,state={err:"",at:localStorage.getItem(LAST)||""};
 const key=()=>localStorage.getItem(KEY)||"";
 export const linked=()=>!!key(),status=()=>({...state,busy:!!busy});

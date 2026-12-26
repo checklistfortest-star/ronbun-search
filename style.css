@@ -99,10 +99,11 @@ h2.part{border-top:4px solid var(--p,var(--main))}h2.part:nth-of-type(2n){--p:va
 .bear{position:relative;flex:none;width:172px;margin:0 0 16px 2px;padding:0;border:0;background:none}
 .bub{position:relative;background:#fff;color:#22303a;border-radius:20px;padding:12px 16px;font-weight:700;line-height:1.6;white-space:pre-line}
 .scene .bub{flex:1;min-width:0;max-width:360px;align-self:flex-start;margin:calc(22px + env(safe-area-inset-top)) 14px 0 -18px;font-size:16px}
-.scene .bub::after{content:"";position:absolute;left:24px;bottom:-15px;border:solid transparent;border-width:20px 0 0 24px;border-top-color:#fff}
+/* しっぽの先は、いつもキャラの顔へ向ける */
+.scene .bub::after,.pop .bub::after{content:"";position:absolute;bottom:-20px;width:50px;height:22px;background:#fff}.scene .bub::after{left:-8px;clip-path:polygon(0 100%,28px 0,50px 0)}.pop .bub::after{right:-8px;clip-path:polygon(100% 100%,0 0,22px 0)}
 .today{position:relative;border:0;border-radius:22px;padding:16px 18px 10px;margin:-16px 0 26px}.today h2{color:inherit}
-.pop{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:flex-end;pointer-events:none}.pop .art{width:124px;order:2}.pop .bub{margin:0 -6px 78px 0;font-size:16px;box-shadow:0 3px 14px #0003}
-.ask{display:flex;align-items:flex-start;gap:6px;margin:0 0 14px -6px}.tea{flex:none;width:92px}.ask .bub{flex:1;min-width:0;background:var(--soft);color:inherit;margin-top:4px;white-space:normal}.ask .bub::before{content:"";position:absolute;left:-10px;top:26px;border:solid transparent;border-width:0 12px 16px 0;border-right-color:var(--soft)}.ask .qq{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+.pop{position:fixed;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:flex-end;pointer-events:none}.pop .art{width:124px;order:2}.pop .bub{margin:0 -6px 78px 0;font-size:16px;filter:drop-shadow(0 3px 7px #0003)}
+.ask{display:flex;align-items:flex-start;gap:6px;margin:0 0 14px -6px}.tea{flex:none;width:92px}.ask .bub{flex:1;min-width:0;background:var(--soft);color:inherit;margin-top:4px;white-space:normal}.ask .bub::before{content:"";position:absolute;left:-12px;top:20px;width:14px;height:16px;background:var(--soft);clip-path:polygon(0 100%,100% 0,100% 90%)}.ask .qq{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 @media(prefers-reduced-motion:no-preference){
 .k-eye,.k-gz,.k-ear,.k-yawn,.k-la,.k-ra,.k-page,.k-steam,.k-bubble,.k-z,.k-tw{transform-box:fill-box}
 .k-eye{animation:k-bl 3.4s infinite;transform-origin:center}.k-gz{animation:k-gz 7s infinite}
