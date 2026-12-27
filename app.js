@@ -47,7 +47,7 @@ async function boot(){
   if("serviceWorker"in navigator&&location.protocol!=="file:"){const old=navigator.serviceWorker.controller;const reg=navigator.serviceWorker.register("sw.js").catch(()=>null);
     // スマホでは閉じずに戻るだけのことが多いので、戻るたびに新しい版を確かめる
     document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&navigator.onLine)try{await(await reg).update()}catch{}});
-    navigator.serviceWorker.addEventListener("controllerchange",()=>{if(old&&!document.querySelector(".upd"))document.body.append(h("button",{class:"upd",role:"status",onclick:()=>location.reload()},"新しい解説が届きました。押すと切り替わります"))})}
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{if(old&&!document.querySelector(".upd"))document.body.append(h("div",{class:"upd",role:"status"},h("button",{onclick:()=>location.reload()},"新しい解説が届きました。押すと切り替わります"),h("button",{class:"x","aria-label":"あとにする",onclick:e=>e.currentTarget.parentNode.remove()},"×")))})}
   addEventListener("hashchange",route);route();
   Y.start({data:{"reads.json":{get:reads,merge:m=>mergeReads(JSON.stringify({app:RD,marks:m})).some(Boolean)},"quiz.json":{get:Q.all,merge:m=>Q.merge(m)>0}},status:()=>onSync&&onSync(),changed:c=>{
     if(c["quiz.json"]){badge();if(location.hash==="#/quiz")quizHome()}
@@ -96,36 +96,57 @@ function todayCard(prev){const x=today();return x&&h("section",{class:"today","d
 // 開いたまま日付が変わったら、戻ったときに入れ替える
 document.addEventListener("visibilitychange",()=>{const e=document.querySelector(".today");if(document.visibilityState==="visible"&&e&&e.dataset.day!==day()){e.replaceWith(todayCard());if(guide)guide.reset()}});
 
+const PAGE=30;let lim=PAGE,openF=false;
+const row=d=>h("div",{class:"hd"},h("div",{},h("a",{class:"ttl",href:"#/p/"+d.id},d.local?d.name:d.title_ja||d.title.split("\n")[0]),h("div",{class:"meta"},meta(d))),rdBtn(d));
 function list(){
-  const cnt=(f)=>{const m=new Map();docs.forEach(d=>f(d).forEach(x=>x&&m.set(x,(m.get(x)||0)+1)));return m};
-  const A=cnt(d=>d.areas),T=cnt(d=>[d.type]);if(st.area&&!A.has(st.area))st.area="";if(st.type&&!T.has(st.type))st.type="";
+  const cnt=(L,f)=>{const m=new Map();L.forEach(d=>f(d).forEach(x=>x&&m.set(x,(m.get(x)||0)+1)));return m},redo=()=>{lim=PAGE;saveUi();const y=scrollY;list();scrollTo(0,y)};
+  const A=cnt(docs,d=>d.areas),T=cnt(docs,d=>[d.type]);if(st.area&&!A.has(st.area))st.area="";if(st.type&&!T.has(st.type))st.type="";
   const rc=()=>{const n=docs.filter(isRead).length;return chips(new Map([["未読",docs.length-n],["読んだ",n]]),"read")};
-  const chips=(m,k)=>h("div",{class:"chips"},[["すべて",docs.length],...m].map(([n,c],i)=>h("button",{class:"chip",style:i&&k==="area"?ac(n):null,"aria-pressed":String(i?st[k]===n:!st[k]),onclick:()=>{st[k]=i?n:"";saveUi();const y=scrollY;list();scrollTo(0,y)}},n,h("small",{},c))));
+  const chips=(m,k)=>h("div",{class:"chips"},[["すべて",docs.length],...m].map(([n,c],i)=>h("button",{class:"chip",style:i&&k==="area"?ac(n):null,"aria-pressed":String(i?st[k]===n:!st[k]),onclick:()=>{st[k]=i?n:"";redo()}},n,h("small",{},c))));
   const L=docs.filter(d=>(!st.area||d.areas.includes(st.area))&&(!st.type||d.type===st.type)&&(!st.read||(st.read==="読んだ")===isRead(d)));
   const by={added:(a,b)=>(b.added||"").localeCompare(a.added||""),year:(a,b)=>(b.year||0)-(a.year||0),journal:(a,b)=>(a.journal||"~").localeCompare(b.journal||"~")||(b.year||0)-(a.year||0)};L.sort(by[st.sort]||by.added);
   let R=rc();onRead=far=>{const n=rc();R.replaceWith(n);R=n;const e=document.querySelector(".today"),x=e&&today();if(x&&x.d.id!==e.dataset.id){const o=docs.find(d=>d.id===e.dataset.id);e.replaceWith(todayCard(!far&&o&&isRead(o)&&o));if(far&&guide)guide.reset()}};
-  show(scene(),todayCard(),h("h1",{class:"paw"},"論文"),docs.length?[h("div",{class:"top"},h("span",{class:"lab"},"読んだ印"),h("a",{class:"link sm",href:"#/marks"},"端末の連動")),R,h("div",{class:"lab"},"領域"),chips(A,"area"),T.size>0&&[h("div",{class:"lab"},"論文の種類"),chips(T,"type")],
-    h("div",{class:"row"},h("span",{class:"sub"},`${L.length}本`),h("select",{"aria-label":"並べ替え",onchange:e=>{st.sort=e.target.value;saveUi();list()}},[["added","追加した順"],["year","発行年の新しい順"],["journal","雑誌の順"]].map(([v,t])=>h("option",{value:v,selected:st.sort===v},t)))),
-    L.length?h("ul",{class:"list"},L.map(d=>h("li",{},head(d),d.p&&h("p",{class:"gist"},d.p.points[0].t)))):h("p",{class:"empty"},"この組み合わせの論文はありません。")]
+  // 領域と種類は折りたたむ。選んでいるものは、閉じていても見えて、押すと外せる
+  const on=["area","type"].filter(k=>st[k]),full=st.look==="full";
+  const fold=h("details",{class:"fold",open:openF,ontoggle:e=>{openF=e.currentTarget.open}},h("summary",{},"領域・種類で絞る"),h("div",{class:"lab"},"領域"),chips(A,"area"),T.size>0&&[h("div",{class:"lab"},"論文の種類"),chips(T,"type")]);
+  const ul=h("ul",{class:full?"list":"list slim"}),more=h("div",{}),fill=()=>{L.slice(ul.children.length,lim).forEach(d=>ul.append(h("li",{},full?head(d):row(d),full&&d.p&&h("p",{class:"gist"},d.p.points[0].t))));const n=L.length-ul.children.length;more.replaceChildren(...(n>0?[h("button",{class:"btn ghost",onclick:()=>{const i=ul.children.length;lim+=PAGE;fill();ul.children[i].querySelector("a").focus({preventScroll:true})}},`さらに${Math.min(PAGE,n)}本を表示（残り${n}本）`)]:[]))};fill();
+  show(scene(),todayCard(),h("h1",{class:"paw"},"論文"),docs.length?[h("div",{class:"top"},h("span",{class:"lab"},"読んだ印"),h("a",{class:"link sm",href:"#/marks"},"端末の連動")),R,
+    on.length>0&&h("div",{class:"chips"},on.map(k=>h("button",{class:"chip",style:k==="area"?ac(st[k]):null,"aria-label":`${st[k]}の絞り込みを外す`,onclick:()=>{st[k]="";redo()}},st[k],h("small",{"aria-hidden":"true"},"×")))),fold,
+    h("div",{class:"row"},h("span",{class:"sub"},`${L.length}本`),h("span",{class:"opt"},h("select",{"aria-label":"一覧の見せ方",onchange:e=>{st.look=e.target.value;redo()}},[["","題名だけ"],["full","まとめ付き"]].map(([v,t])=>h("option",{value:v,selected:(st.look||"")===v},t))),h("select",{"aria-label":"並べ替え",onchange:e=>{st.sort=e.target.value;redo()}},[["added","追加した順"],["year","発行年の新しい順"],["journal","雑誌の順"]].map(([v,t])=>h("option",{value:v,selected:st.sort===v},t))))),
+    L.length?[ul,more]:h("p",{class:"empty"},"この組み合わせの論文はありません。")]
   :[h("p",{class:"empty"},"まだ論文がありません。手元のPDFを取り込むと、すぐに本文を検索できます。"),h("a",{class:"btn",href:"#/import"},"PDFを取り込む")])}
 
 function find(){const out=h("div",{"aria-live":"polite"}),inp=h("input",{type:"search",placeholder:"例：腫瘍　敗血症 ステロイド",value:q,"aria-label":"検索する言葉",enterkeyhint:"search",autocomplete:"off",autocapitalize:"off",spellcheck:"false"});
   let t,comp=false;const go=()=>{q=inp.value;results(out)};
   inp.addEventListener("compositionstart",()=>comp=true);inp.addEventListener("compositionend",()=>{comp=false;go()});
-  inp.addEventListener("input",()=>{if(comp)return;clearTimeout(t);t=setTimeout(go,150)});inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)inp.blur()});
+  inp.addEventListener("input",()=>{if(comp)return;clearTimeout(t);t=setTimeout(go,150)});inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)inp.blur()});inp.addEventListener("change",()=>remember(inp.value));out.addEventListener("click",e=>{if(e.target.closest("a,.snip"))remember(q)});
   show(h("h1",{class:"paw"},"検索"),h("div",{class:"sbox"},inp),out);results(out);if(!q&&matchMedia("(hover:hover)").matches)inp.focus()}
 // 検索画面の案内役。言葉を入れる前と、見つからなかったときだけ出す。結果があるときは出さない
 function helper(lost){let i=0;const bub=h("div",{class:"bub",role:"status"},lost?K.LOST:K.FIND[0]),bear=h("button",{class:"bear","aria-label":"もちグマに話しかける",onclick:()=>{if(lost)return;i++;bub.textContent=K.FIND[i%K.FIND.length];bear.classList.remove("hop");void bear.offsetWidth;bear.classList.add("hop")}},art(K.mochi(lost?"lost":"search")));
   return h("div",{class:"ground"},art(K.field(),"hillb"),bear,bub,art(K.flower(),"flw"))}
+// 最近の言葉：結果が出た検索だけを、この端末に8つまで残す
+const RC="ronbun-recent",recent=()=>{try{const a=JSON.parse(localStorage.getItem(RC));return Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,8):[]}catch{return[]}};
+const remember=w=>{w=w.trim().replace(/\s+/g," ");if(!w||w.length>60||!search(docs,w).res.length)return;try{localStorage.setItem(RC,JSON.stringify([w,...recent().filter(x=>x!==w)].slice(0,8)))}catch{}};
+// 検索の絞り込み。アプリを開いている間だけ覚える
+const SF={type:"",year:"",area:"",sort:""},YEARS=[["2","ここ2年"],["5","ここ5年"],["10","ここ10年"]];
+const passes=(d,k)=>k==="type"?!SF.type||d.type===SF.type:k==="area"?!SF.area||d.areas.includes(SF.area):!SF.year||(d.year||0)>new Date().getFullYear()-SF.year;
 const TRY=["敗血症","消化管出血","肝硬変","心不全","抗菌薬","急性腎障害"];
 function results(out){
   const noText=docs.filter(d=>!d.pages).length;
-  if(!q.trim()){out.replaceChildren(h("p",{class:"sub"},"タイトル、解説、本文から探します。日本語で探しても英語の論文が見つかります。言葉を空白で区切ると、すべてを含む論文に絞れます。"),noText?h("p",{class:"sub"},`${noText}本は、原文を取り込むまで本文が検索されません（タイトルと解説は検索できます）。`):"",
-    h("div",{class:"lab"},"たとえば"),h("div",{class:"chips"},TRY.map((w,i)=>h("button",{class:"chip",style:`--c:var(--a${[7,3,1,2,6,4][i]})`,onclick:()=>{const e=document.querySelector(".sbox input");e.value=q=w;results(out);scrollTo(0,0)}},w))),helper());return}
-  const{cs,res}=search(docs,q),syn=cs.filter(c=>c.syn.length);
-  out.replaceChildren(h("div",{class:"row"},h("span",{},`${res.length}本`)),
-    ...(syn.length?[h("details",{class:"sub"},h("summary",{},"いっしょに探した言葉"),syn.map(c=>h("p",{},`${c.raw}：${c.syn.join("、")}`)))]:[]),
-    ...(res.length?[h("ul",{class:"list"},res.map(({d,pages})=>h("li",{},head(d,cs),!pages.length&&d.body&&why(d,cs),pages.slice(0,2).map(n=>h("button",{class:"snip",onclick:()=>location.hash=`#/pdf/${d.id}/${n}`},h("b",{},`原文 ${n}ページ`),snip(d.pages[n-1],cs))),pages.length>2&&h("div",{class:"meta"},`ほか ${pages.slice(2,12).sort((a,b)=>a-b).join("、")}${pages.length>12?" など":""}ページ`))))]:[h("p",{class:"empty"},"見つかりませんでした。短い言葉や、別の言い方で試してください。"),helper(1)]))}
+  if(!q.trim()){out.replaceChildren(...[h("p",{class:"sub"},"タイトル、解説、本文から探します。日本語で探しても英語の論文が見つかります。言葉を空白で区切ると、すべてを含む論文に絞れます。"),noText?h("p",{class:"sub"},`${noText}本は、原文を取り込むまで本文が検索されません（タイトルと解説は検索できます）。`):"",
+    (rec=>rec.length?[h("div",{class:"top"},h("span",{class:"lab"},"最近の言葉"),h("button",{class:"link sm",onclick:()=>{localStorage.removeItem(RC);results(out)}},"消す")),h("div",{class:"chips"},rec.map(w=>h("button",{class:"chip",onclick:()=>{document.querySelector(".sbox input").value=q=w;remember(w);results(out);scrollTo(0,0)}},w)))]:[])(recent()),h("div",{class:"lab"},"たとえば"),h("div",{class:"chips"},TRY.map((w,i)=>h("button",{class:"chip",style:`--c:var(--a${[7,3,1,2,6,4][i]})`,onclick:()=>{const e=document.querySelector(".sbox input");e.value=q=w;remember(w);results(out);scrollTo(0,0)}},w))),helper()].flat(9));return}
+  const{cs,res:all}=search(docs,q),syn=cs.filter(c=>c.syn.length),keys=["type","year","area"],used=keys.filter(k=>SF[k]);
+  const res=all.filter(x=>keys.every(k=>passes(x.d,k)));if(SF.sort)res.sort((a,b)=>(b.d.year||0)-(a.d.year||0));
+  // 本数は、ほかの絞り込みを効かせたままで数える
+  const rest=k=>all.filter(x=>keys.every(j=>j===k||passes(x.d,j))),num=(k,v)=>{const o=SF[k];SF[k]=v;const n=rest(k).filter(x=>passes(x.d,k)).length;SF[k]=o;return n};
+  const pick=(k,name,any,V)=>h("select",{"aria-label":name,class:SF[k]?"on":null,onchange:e=>{SF[k]=e.target.value;results(out);const n=out.querySelector(`select[aria-label="${name}"]`);n&&n.focus({preventScroll:true})}},h("option",{value:""},any),V.map(([v,t])=>[v,t,num(k,v)]).filter(([v,,n])=>n||SF[k]===v).map(([v,t,n])=>h("option",{value:v,selected:SF[k]===v},SF[k]===v?t:`${t}（${n}）`)));
+  const types=[...new Set(docs.map(d=>d.type).filter(Boolean))].map(t=>[t,t]),clear=()=>{keys.forEach(k=>SF[k]="");results(out)};
+  const bar=all.length>1&&[h("div",{class:"filt"},pick("type","種類","種類",types),pick("year","年","年",YEARS),pick("area","領域","領域",AREAS.map(a=>[a,a]))),
+    h("div",{class:"row"},h("span",{},used.length?`${all.length}本のうち${res.length}本`:`${res.length}本`,used.length>0&&h("button",{class:"link sm","aria-label":"絞り込みを外す",onclick:clear},"外す")),h("select",{"aria-label":"並べ替え",onchange:e=>{SF.sort=e.target.value;results(out)}},[["","関連の強い順"],["year","新しい順"]].map(([v,t])=>h("option",{value:v,selected:SF.sort===v},t))))];
+  out.replaceChildren(...[bar||h("div",{class:"row"},h("span",{},`${all.length}本`)),
+    syn.length>0&&h("details",{class:"sub"},h("summary",{},"いっしょに探した言葉"),syn.map(c=>h("p",{},`${c.raw}：${c.syn.join("、")}`))),
+    all.length?res.length?h("ul",{class:"list"},res.map(({d,pages})=>h("li",{},head(d,cs),!pages.length&&d.body&&why(d,cs),pages.slice(0,2).map(n=>h("button",{class:"snip",onclick:()=>location.hash=`#/pdf/${d.id}/${n}`},h("b",{},`原文 ${n}ページ`),snip(d.pages[n-1],cs))),pages.length>2&&h("div",{class:"meta"},`ほか ${pages.slice(2,12).sort((a,b)=>a-b).join("、")}${pages.length>12?" など":""}ページ`)))):[h("p",{class:"empty"},`この絞り込みに合う論文はありません。外すと${all.length}本あります。`)]
+    :[h("p",{class:"empty"},"見つかりませんでした。短い言葉や、別の言い方で試してください。"),helper(1)]].flat(9).filter(Boolean))}
 function snip(t,cs){const r=ranges(cs,t);if(!r.length)return"";let a=Math.max(0,r[0][0]-50);const b=Math.min(t.length,a+170);if(a){const s=t.indexOf(" ",a);if(s>0&&s<r[0][0])a=s+1}return[a?"…":"",...mk(t.slice(a,b),cs),b<t.length?"…":""]}
 function why(d,cs){const l=d.body.split("\n").find(x=>ranges(cs,x).length);return l&&h("p",{class:"gist"},"解説：",snip(l,cs))}
 
@@ -275,7 +296,7 @@ async function marks(){const me=gen;let ink={};const reload=async()=>{ink=await 
 function about(){show(h("h1",{},"使い方"),h("div",{class:"body"},
   h("h2",{},"ホーム画面に置く"),h("p",{},"iPhoneではSafariで開き、共有ボタンから「ホーム画面に追加」を選びます。原文の取り込みは、追加したアイコンから開いて行ってください。Safariで取り込んだ原文は、ホーム画面のアプリには引き継がれません。"),
   h("h2",{},"論文を増やす"),h("p",{},"PDFをClaudeとのトークに送ると、解説と分類が付いてこのアプリに届きます。保存名は、元のファイル名に関係なく論文のタイトルになります。急ぐときは「取り込み」で先に保存すれば、解説がなくても本文を検索できます。後から解説が届くと、自動で結び付きます。"),
-  h("h2",{},"読んだ印を付ける"),h("p",{},"論文の右にある丸を押すと「読んだ」になり、もう一度押すと「未読」に戻ります。一覧の上で、未読だけ、読んだものだけに絞れます。付けると、もちグマが喜びます。スマホ、iPad、PCでそろえるには、一覧の上の「端末の連動」を使います。"),
+  h("h2",{},"読んだ印を付ける"),h("p",{},"論文の右にある丸を押すと「読んだ」になり、もう一度押すと「未読」に戻ります。一覧の上で、未読だけ、読んだものだけに絞れます。領域と種類は「領域・種類で絞る」を押すと選べます。付けると、もちグマが喜びます。スマホ、iPad、PCでそろえるには、一覧の上の「端末の連動」を使います。"),
   h("h2",{},"問題を解く"),h("p",{},"解説の一番下か、下の「問題」から解けます。「問題」では、領域や「間違えた」問題だけに絞れます。結果は端末に残り、間違えた問題は翌日に出ます。正解すると1週間後、1か月後と間があき、3回続けて正解すると復習は終わります。同じ日に解き直した正解は数えません。"),
   h("h2",{},"共有・書き出し"),h("p",{},"解説の上にある「共有・書き出し」で、リンクを送る、A4の1枚まとめ（PDF）を作る、PowerPointのスライドを作る、の3つができます。どちらのファイルも、この端末の中で作ります。"),
   h("h2",{},"原文にマーカーを引く"),h("p",{},"原文を開き、Apple Pencilでなぞるとマーカーになります。指はスクロールに使えます。iPhoneやPCでは、上の「マーカー」を押してから指やマウスでなぞります。文字に沿った線は、まっすぐにそろいます。「消す」を選んで線に触れると、その線が消えます。"),h("p",{},"一覧の上の「端末の連動」で、読んだ印といっしょに別の端末でも見られます。その端末にも、同じ論文の原文を取り込んでおいてください。"),
