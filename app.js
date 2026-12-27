@@ -75,8 +75,8 @@ function route(){const to=location.hash||"#/";if(cur)scroll[cur]=scrollY;const b
   const[,a,id,pg]=to.split("/"),tab=a==="search"?1:a==="quiz"?2:a==="import"?3:a==="about"?4:0;badge();
   [...nav.children].forEach((n,i)=>i===tab?n.setAttribute("aria-current","page"):n.removeAttribute("aria-current"));
   const d=id&&docs.find(x=>x.id===decodeURIComponent(id));
-  if(a==="p")d?paper(d):missing();else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="quiz")id==="go"?drill():quizHome();else if(a==="import")imports();else if(a==="about")about();else if(a==="marks")marks();else list();
-  if(a!=="pdf")scrollTo(0,(a==="p"&&!back.startsWith("#/pdf"))?0:(scroll[to]||0))}
+  if(a==="p")d?paper(d):missing();else if(a==="t")topic(TP().find(x=>x.id===id));else if(a==="out")d?outView(d,pg==="a4"):missing();else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="quiz")id==="go"?drill():quizHome();else if(a==="import")imports();else if(a==="about")about();else if(a==="marks")marks();else list();
+  if(a!=="pdf")scrollTo(0,(a==="out"||a==="p"&&!/^#\/(pdf|out)/.test(back))?0:(scroll[to]||0))}
 const show=(...k)=>$.replaceChildren(...k.flat(9).filter(Boolean));
 const missing=()=>show(h("p",{class:"empty"},"この論文は見つかりませんでした。"),h("a",{class:"btn",href:"#/"},"論文の一覧へ"));
 const meta=d=>d.local?["解説待ち",d.added&&`${d.added}に取り込み`].filter(Boolean).join("・"):[d.journal,d.year,d.type].filter(Boolean).join("・");
@@ -110,7 +110,7 @@ function list(){
   const on=["area","type"].filter(k=>st[k]),full=st.look==="full";
   const fold=h("details",{class:"fold",open:openF,ontoggle:e=>{openF=e.currentTarget.open}},h("summary",{},"領域・種類で絞る"),h("div",{class:"lab"},"領域"),chips(A,"area"),T.size>0&&[h("div",{class:"lab"},"論文の種類"),chips(T,"type")]);
   const ul=h("ul",{class:full?"list":"list slim"}),more=h("div",{}),fill=()=>{L.slice(ul.children.length,lim).forEach(d=>ul.append(h("li",{},full?head(d):row(d),full&&d.p&&h("p",{class:"gist"},d.p.points[0].t))));const n=L.length-ul.children.length;more.replaceChildren(...(n>0?[h("button",{class:"btn ghost",onclick:()=>{const i=ul.children.length;lim+=PAGE;fill();ul.children[i].querySelector("a").focus({preventScroll:true})}},`さらに${Math.min(PAGE,n)}本を表示（残り${n}本）`)]:[]))};fill();
-  show(scene(),todayCard(),h("h1",{class:"paw"},"論文"),docs.length?[h("div",{class:"top"},h("span",{class:"lab"},"読んだ印"),h("a",{class:"link sm",href:"#/marks"},"端末の連動")),R,
+  show(scene(),todayCard(),topics(TP()),h("h1",{class:"paw"},"論文"),docs.length?[h("div",{class:"top"},h("span",{class:"lab"},"読んだ印"),h("a",{class:"link sm",href:"#/marks"},"端末の連動")),R,
     on.length>0&&h("div",{class:"chips"},on.map(k=>h("button",{class:"chip",style:k==="area"?ac(st[k]):null,"aria-label":`${st[k]}の絞り込みを外す`,onclick:()=>{st[k]="";redo()}},st[k],h("small",{"aria-hidden":"true"},"×")))),fold,
     h("div",{class:"row"},h("span",{class:"sub"},`${L.length}本`),h("span",{class:"opt"},h("select",{"aria-label":"一覧の見せ方",onchange:e=>{st.look=e.target.value;redo()}},[["","題名だけ"],["full","まとめ付き"]].map(([v,t])=>h("option",{value:v,selected:(st.look||"")===v},t))),h("select",{"aria-label":"並べ替え",onchange:e=>{st.sort=e.target.value;redo()}},[["added","追加した順"],["year","発行年の新しい順"],["journal","雑誌の順"]].map(([v,t])=>h("option",{value:v,selected:st.sort===v},t))))),
     L.length?[ul,more]:h("p",{class:"empty"},"この組み合わせの論文はありません。")]
@@ -213,11 +213,32 @@ function drill(){const run=getRun(),B=new Map(bank().map(x=>[x.k,x]));if(!run)re
 async function give(f){if(navigator.maxTouchPoints>1&&navigator.canShare&&navigator.canShare({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==="AbortError")return}
   const u=URL.createObjectURL(f);h("a",{href:u,download:f.name}).click();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast("保存しました")}
 function share(d){const p=d.p,url=location.origin+location.pathname+"#/p/"+d.id;
-  const make=(t,s,f)=>{const b=h("button",{class:"ex",onclick:async()=>{b.disabled=true;try{await give(await f(p))}catch(e){toast("作れませんでした")}finally{b.disabled=false}}},h("b",{},t),h("small",{},s));return b};
   return h("details",{class:"out"},h("summary",{},"共有・書き出し"),
     h("button",{class:"ex",onclick:async()=>{if(navigator.maxTouchPoints>1&&navigator.share)try{return await navigator.share({title:p.title_ja,url})}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(p.title_ja+"\n"+url);toast("リンクをコピーしました")}catch{toast("コピーできませんでした")}}},h("b",{},"リンクを送る"),h("small",{},"受け取った人は、この解説をそのまま読めます")),
-    make("A4の1枚まとめ","印刷して配れるPDF",X.pdf),make("スライド","PowerPoint形式。文字は後から直せます",X.pptx),
+    h("a",{class:"ex",href:`#/out/${d.id}/a4`},h("b",{},"A4の1枚まとめ"),h("small",{},"中身を見てから、PDFで共有・印刷")),h("a",{class:"ex",href:`#/out/${d.id}/slide`},h("b",{},"スライド"),h("small",{},"中身を見てから、PowerPoint形式で共有")),
     h("p",{class:"sub"},"原文の図は入りません。スライドには、図を貼る場所と原文のページ番号が入ります。"))}
+// 話題ごとのまとめ：複数の論文を読み比べた文章。根拠は、論文名を押すと解説、ページを押すと原文
+const TP=()=>DATA.topics||[];
+function topic(t){if(!t)return missing();const D=i=>docs.find(d=>d.id===i),nm=i=>t.src.find(x=>x.i===i).n;
+  const ref=c=>c.r.length>0&&h("div",{class:"refs"},c.r.map(r=>h("span",{},h("a",{href:"#/p/"+r.i},nm(r.i)),r.p.map(n=>h("button",{class:"pg","aria-label":`${nm(r.i)}の原文の${n}ページを開く`,onclick:()=>location.hash=`#/pdf/${r.i}/${n}`},`p.${n}`)))));
+  const yr=t.change.map((c,i)=>h("li",{},(!i||t.change[i-1].y!==c.y)&&h("div",{class:"yr"},c.y),h("div",{class:"ev"},h("b",{},c.h),h("p",{},c.t),ref(c))));
+  show(h("a",{class:"link",href:"#/",onclick:e=>{if(history.length>1){e.preventDefault();history.back()}}},"戻る"),h("p",{class:"lab"},"話題のまとめ"),h("h1",{class:"tt"},t.title),h("p",{class:"meta"},`${t.src.length}本の論文から・${t.added}`),
+    h("section",{class:"one now"},h("b",{},"今の結論"),h("ol",{},t.now.map(c=>h("li",{},c.t,ref(c))))),
+    h("h2",{class:"part"},"考え方の移り変わり"),h("ul",{class:"line"},yr),
+    h("h2",{class:"part"},"論文どうしの食い違い"),t.differ.map(c=>h("details",{class:"dif"},h("summary",{},c.h),h("p",{},c.t),ref(c))),
+    h("h2",{class:"part"},"まだわかっていないこと"),h("ul",{class:"unk"},t.unknown.map(c=>h("li",{},c.t,ref(c)))),
+    h("h2",{class:"part"},"もとの論文"),h("ul",{class:"list slim"},t.src.map(x=>D(x.i)).filter(Boolean).sort((a,b)=>b.year-a.year).map(d=>h("li",{},row(d)))),
+    h("p",{class:"sub"},`このまとめは、アプリに入っている論文だけをもとにAIが作成しました（${t.added}）。診療に使う前に原文を確認してください。`))}
+const topics=L=>L.length>0&&h("section",{class:"tps"},h("h2",{},"話題のまとめ"),L.map(t=>h("a",{class:"tp",style:ac(t.area),href:"#/t/"+t.id},h("b",{},t.title),h("small",{},`${t.src.length}本を読み比べ`))));
+// 共有の前の下見。見えているものから、そのままファイルを作る
+async function outView(d,a4){const p=d.p,me=gen;if(!p)return missing();
+  const back=h("button",{onclick:()=>history.length>1?history.back():location.hash="#/p/"+d.id},"戻る"),no=h("span",{class:"grow"}),go=h("button",{class:"go",disabled:true},navigator.maxTouchPoints>1?"共有・保存":"保存"),box=h("div",{class:a4?"pv a4":"pv"},h("p",{class:"empty"},"作っています…"));
+  show(h("div",{class:"pbar"},back,no,go),h("p",{class:"sub pvn"},a4?"押すと拡大します。":"文字は、保存した後にPowerPointで直せます。行の折り返しは、開くソフトの文字の形で少し変わります。"),box);
+  await new Promise(r=>setTimeout(r,30));if(me!==gen)return;
+  try{let f;if(a4){const cv=X.page(p);f=await X.pdf(p,cv);if(me!==gen)return;no.textContent="A4 1枚";const b=h("button",{class:"pvb","aria-label":"A4のまとめ。押すと拡大、もう一度で戻す",onclick:e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,on=box.classList.toggle("big"),n=b.getBoundingClientRect();if(on&&e.detail){box.scrollLeft=x*n.width-box.clientWidth/2;scrollBy(0,(y*n.height+n.top)-e.clientY)}}},cv);box.replaceChildren(b)}
+    else{const S=X.slides(p);f=X.pptx(p,S);no.textContent=`全${S.length}枚`;box.replaceChildren();for(const[i,x]of S.entries()){box.append(h("figure",{},X.view(x),h("figcaption",{},`${i+1} / ${S.length}`)));if(i%4===3){await new Promise(r=>setTimeout(r));if(me!==gen)return}}[...box.querySelectorAll("canvas")].forEach((c,i)=>{c.setAttribute("role","img");c.setAttribute("aria-label",`スライド ${i+1}枚目`)})}
+    go.disabled=false;go.onclick=async()=>{go.disabled=true;try{await give(f)}finally{go.disabled=false}}}
+  catch(e){if(me===gen)box.replaceChildren(h("p",{class:"empty"},"作れませんでした。"))}}
 function paper(d){const p=d.p,bk=h("a",{class:"link",href:"#/",onclick:e=>{if(history.length>1){e.preventDefault();history.back()}}},"戻る");
   if(!p)return show(bk,h("a",{class:"btn first",href:`#/pdf/${d.id}/1`},"原文を読む"),h("h1",{},d.name),h("p",{class:"sub"},"解説はまだありません。このPDFをClaudeに送ると、解説と分類が付きます。"),rdBtn(d,1),h("button",{class:"btn ghost",onclick:()=>del(d)},"端末から削除"));
   const can=have.has(d.sha)||p.pdf;const nw=p.sections.some(x=>x.part),of=k=>p.sections.filter(x=>x.part===k),rel=(p.related||[]).map(x=>[docs.find(y=>y.id===x.id),x.t]).filter(x=>x[0]);
@@ -225,6 +246,7 @@ function paper(d){const p=d.p,bk=h("a",{class:"link",href:"#/",onclick:e=>{if(hi
   show(h("div",{class:"top"},bk,rdBtn(d)),can?h("a",{class:"btn first",href:`#/pdf/${d.id}/1`},"原文を読む"):h("a",{class:"btn first",href:"#/import"},"原文のPDFを取り込む"),mkd,h("h1",{},p.title_ja),h("p",{class:"en",lang:"en"},p.title),h("p",{class:"meta"},p.authors,h("br"),meta(d)),tags(d),share(d),
     nw?[h("div",{class:"one"},h("b",{},"Short summary"),h("p",{},p.points[0].t)),h("div",{class:"body"},of("glance").map(x=>sect(d,x,"h2"))),h("p",{class:"gap"})]:h("ol",{class:"points"},p.points.map(x=>h("li",{},x.t,pg(d,x.p)))),
     h("div",{class:"body"},nw?["read","note","after"].map(k=>of(k).length?[PART[k]&&h("h2",{class:"part"},PART[k]),of(k).map(x=>sect(d,x,k==="after"?"h2":"h3"))]:""):p.sections.map(x=>sect(d,x,"h2"))),
+    topics(TP().filter(t=>t.src.some(x=>x.i===d.id))),
     rel.length?[h("h2",{},"関連する論文"),h("ul",{class:"list rel"},rel.map(([r,t])=>h("li",{},h("a",{class:"ttl",href:"#/p/"+r.id},r.p.title_ja),h("div",{class:"meta"},meta(r)),tags(r),h("p",{class:"gist"},t))))]:"",
     (p.quiz||[]).length?[h("h2",{class:"part"},"問題演習"),p.quiz.map((z,i)=>quiz(d,z,i,p.quiz.length))]:"",
     rdBtn(d,1),
