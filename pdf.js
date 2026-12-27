@@ -1,7 +1,8 @@
 import{clean}from"./search.js";
 let lib;const U=p=>new URL(p,import.meta.url).href;
 const load=()=>lib||(lib=import("./vendor/pdf.min.mjs").then(m=>{m.GlobalWorkerOptions.workerSrc=U("vendor/pdf.worker.min.mjs");return m}).catch(e=>{lib=null;throw e}));
-export async function openPdf(buf){const m=await load();return m.getDocument({data:new Uint8Array(buf.slice(0)),cMapUrl:U("vendor/cmaps/"),cMapPacked:true,standardFontDataUrl:U("vendor/standard_fonts/"),wasmUrl:U("vendor/wasm/"),isEvalSupported:false}).promise}
+// 数万個の小さな画像でできた図は、画像（ImageBitmap）として抱えると描画が落ちて真っ黒になる。生のデータのまま描かせる
+export async function openPdf(buf){const m=await load();return m.getDocument({data:new Uint8Array(buf.slice(0)),cMapUrl:U("vendor/cmaps/"),cMapPacked:true,standardFontDataUrl:U("vendor/standard_fonts/"),wasmUrl:U("vendor/wasm/"),isEvalSupported:false,isOffscreenCanvasSupported:false,isImageDecoderSupported:false}).promise}
 // 論文のタイトル：PDFの登録情報を優先し、なければ1ページ目で最も大きい文字の行を使う
 const plain=s=>clean(s||"").replace(/\s*[*†‡§]+$/,"");
 const okTitle=s=>s.length>=8&&s.length<=300&&/[a-zぁ-んァ-ヶ一-鿿]{2}/i.test(s)&&!/\.(pdf|docx?|indd|tex|qxd)$|^(untitled|microsoft|doi:|pii|10\.\d{4}|title$)|^\S*\d\S*$/i.test(s);

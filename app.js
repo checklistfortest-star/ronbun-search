@@ -159,7 +159,7 @@ const PART={read:"詳細",note:"Limitation"};
 function figure(d,f){const box=h("button",{class:"figb",style:`aspect-ratio:${f.r}`,"aria-label":`図を原文の${f.p}ページで開く`,onclick:()=>location.hash=`#/pdf/${d.id}/${f.p}`},h("span",{class:"sub"},"図を読み込んでいます")),me=gen;
   const need=()=>box.replaceWith(h("div",{class:"fign"},h("p",{},"この図は、原文のPDFを取り込むと表示されます。"),h("a",{class:"link",href:"#/import"},"PDFを取り込む")));
   if(!have.has(d.sha)&&!d.p.pdf)setTimeout(need);
-  else{const io=new IntersectionObserver(async es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();try{const b=await S.get("pdf",d.sha).catch(()=>null)||(d.p.pdf?await fetchPdf(d):null);if(me!==gen)return;if(!b)return need();const c=await crop(b,f.p,f.box,box.clientWidth);if(me===gen)box.replaceChildren(c)}catch(e){if(me===gen)box.replaceChildren(h("span",{class:"sub"},"図を表示できませんでした。押すと原文を開きます。"))}},{rootMargin:"300px"});io.observe(box)}
+  else{const io=new IntersectionObserver(async es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();try{const b=await S.get("pdf",d.sha).catch(()=>null)||(d.p.pdf?await fetchPdf(d):null);if(me!==gen)return;if(!b)return need();const tm=setTimeout(()=>box.isConnected&&box.replaceChildren(h("span",{class:"sub"},"細かい図のため、表示に時間がかかっています")),3000),c=await crop(b,f.p,f.box,box.clientWidth).finally(()=>clearTimeout(tm));if(me===gen)box.replaceChildren(c)}catch(e){if(me===gen)box.replaceChildren(h("span",{class:"sub"},"図を表示できませんでした。押すと原文を開きます。"))}},{rootMargin:"300px"});io.observe(box)}
   return h("figure",{},box,h("figcaption",{},f.t,pg(d,[f.p])))}
 function sect(d,s,n){const c=x=>[x.t,pg(d,x.p),src(x)];return[!(s.part==="note")&&h(n,{},s.h),
   s.fig&&s.fig.map(f=>figure(d,f)),
