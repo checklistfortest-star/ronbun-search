@@ -1,0 +1,1245 @@
+ACE	アンジオテンシン変換酵素
+ACLF	慢性肝不全の急性増悪
+ACS	急性冠症候群／腹部コンパートメント症候群
+AF	心房細動
+AKI	急性腎障害
+ALP	アルカリホスファターゼ
+ALT	肝酵素の1つ（ALT）
+ANCA	抗好中球細胞質抗体
+APACHE	ICUの重症度の点数（APACHEスコア）
+ARB	アンジオテンシン受容体拮抗薬
+ARDS	急性呼吸窮迫症候群（ARDS）
+AST	肝酵素の1つ（AST）
+B cell	B細胞
+B-cell	B細胞
+BMI	体格指数
+Bayesian	ベイズ流の
+C-reactive protein	C反応性たんぱく（CRP）
+CABG	冠動脈バイパス術
+CD	クローン病／（細胞の表面の目印の）CD分類
+CDC	米国疾病対策センター
+CI	信頼区間／（循環で）心係数
+CKD	慢性腎臓病
+CNS	中枢神経
+COPD	慢性閉塞性肺疾患
+CPR	心肺蘇生
+CRP	C反応性たんぱく
+CRRT	持続的腎代替療法
+CRT	毛細血管再充満時間／心臓再同期療法
+CSF	脳脊髄液
+CT	コンピュータ断層撮影
+CVP	中心静脈圧
+Clostridioides difficile	クロストリジオイデス・ディフィシル
+Clostridium difficile	クロストリジオイデス・ディフィシル
+Crohn	クローン（病）
+Crohn's disease	クローン病
+DAPT	抗血小板薬2剤併用療法
+DIC	播種性血管内凝固
+DKA	糖尿病性ケトアシドーシス
+DOAC	直接経口抗凝固薬
+DOACs	直接経口抗凝固薬
+DVT	深部静脈血栓症
+ECMO	体外式膜型人工肺
+ECPR	体外循環を使った心肺蘇生
+ED	救急外来
+EMA	欧州医薬品庁
+EMR	内視鏡的粘膜切除術／電子カルテ
+ERCP	内視鏡的逆行性胆管膵管造影
+ESD	内視鏡的粘膜下層剥離術
+ESKD	末期腎不全
+ESRD	末期腎不全
+Escherichia coli	大腸菌
+FDA	米国食品医薬品局
+GERD	胃食道逆流症
+GFR	（推算）糸球体ろ過量
+GI	消化管の
+GRADE	推奨と証拠の質を評価する方法
+HCC	肝細胞癌
+HDL	高密度リポたんぱく（善玉コレステロール）
+HF	心不全
+HFNC	高流量鼻カニュラ酸素療法
+HFpEF	駆出率の保たれた心不全
+HFrEF	駆出率の低下した心不全
+HR	ハザード比／心拍数
+HRS	肝腎症候群
+Helicobacter pylori	ピロリ菌
+IABP	大動脈内バルーンパンピング
+IBD	炎症性腸疾患
+IBS	過敏性腸症候群
+ICU	集中治療室
+IHD	間欠的血液透析／虚血性心疾患
+ILD	間質性肺疾患
+IQR	四分位範囲
+IRB	倫理審査委員会
+ITT	割り付けどおりの解析
+IVIG	免疫グロブリン大量静注療法
+IVIg	免疫グロブリン大量静注療法
+KRT	腎代替療法
+Kaplan-Meier	カプラン・マイヤー法（生存曲線）
+Kaplan–Meier	カプラン・マイヤー法（生存曲線）
+LDL	低密度リポたんぱく（悪玉コレステロール）
+LVEF	左室駆出率
+MAP	平均動脈圧
+MASLD	代謝異常に伴う脂肪性肝疾患
+MI	心筋梗塞
+MRI	磁気共鳴画像
+NAFLD	非アルコール性脂肪性肝疾患
+NIH	米国国立衛生研究所
+NIV	非侵襲的換気（マスクの人工呼吸）
+NNT	治療必要数
+NSAID	非ステロイド性抗炎症薬
+NSAIDs	非ステロイド性抗炎症薬
+NSTEMI	非ST上昇型心筋梗塞
+OHCA	院外心停止
+OR	オッズ比／手術室
+ORR	奏効率
+OS	全生存期間
+PCI	経皮的冠動脈形成術
+PCT	プロカルシトニン
+PE	肺塞栓症／血漿交換
+PEEP	呼気終末陽圧
+PFS	無増悪生存期間
+PPI	プロトンポンプ阻害薬
+PPIs	プロトンポンプ阻害薬
+QALY	質調整生存年
+QALYs	質調整生存年
+QOL	生活の質
+RA	関節リウマチ
+RBC	赤血球
+RCT	ランダム化比較試験
+RR	相対リスク／呼吸数
+RRT	腎代替療法
+SBP	特発性細菌性腹膜炎／収縮期血圧
+SD	標準偏差
+SE	標準誤差
+SLE	全身性エリテマトーデス
+SOFA	臓器障害の重さの点数（SOFAスコア）
+STEMI	ST上昇型心筋梗塞
+Staphylococcus aureus	黄色ブドウ球菌
+T cell	T細胞
+T-cell	T細胞
+TBI	外傷性脳損傷
+TIPS	経頸静脈的肝内門脈大循環短絡術
+TNF	腫瘍壊死因子
+UACR	尿アルブミン・クレアチニン比
+UC	潰瘍性大腸炎
+VTE	静脈血栓塞栓症
+WBC	白血球
+WHO	世界保健機関
+abscess	膿瘍
+absolute risk difference	リスク差
+acidosis	アシドーシス
+activator	活性化するもの
+acute	急性の
+acute coronary syndrome	急性冠症候群
+acute kidney injury	（急性）腎障害（AKI）
+acute respiratory distress syndrome	急性呼吸窮迫症候群（ARDS）
+acute-on-chronic	慢性に急性が重なった
+adalimumab	アダリムマブ
+adenocarcinoma	腺癌
+adenoma	腺腫
+adherence	遵守、治療を守ること
+adjudicated	（委員会による）判定
+adjudication	（委員会による）判定
+adjusted	補正した
+adjuvant	補助（療法）の
+administer	投与する
+administered	投与する
+administration	投与
+admission	入院
+adolescent	思春期の人
+adrenal insufficiency	副腎不全
+adrenaline	アドレナリン
+adverse	有害な、好ましくない
+adverse event	有害事象
+aetiology	原因
+afterload	後負荷
+agonist	作動薬
+alanine	アラニン
+alanine aminotransferase	ALT
+albuminuria	アルブミン尿
+aldosterone	アルドステロン
+alkaline phosphatase	アルカリホスファターゼ（ALP）
+alkalosis	アルカローシス
+all-cause	すべての原因の
+allocation	割り付け
+allogeneic	他人からの（移植）
+amino acid	アミノ酸
+aminotransferase	アミノトランスフェラーゼ（AST・ALT）
+amyloidosis	アミロイドーシス
+analgesia	鎮痛
+analgesic	鎮痛薬
+anemia	貧血
+aneurysm	動脈瘤
+angina	狭心症
+angiogenesis	血管新生
+angiography	血管造影
+angiotensin	アンジオテンシン
+angiotensin-converting	アンジオテンシンを変換する
+angiotensin-converting enzyme	アンジオテンシン変換酵素（ACE）
+angiotensin-receptor blocker	アンジオテンシン受容体拮抗薬（ARB）
+anion gap	アニオンギャップ
+antagonist	拮抗薬
+anti-inflammatory	炎症を抑える
+antibiotic	抗菌薬
+antibody	抗体
+anticoagulant	抗凝固薬
+anticoagulation	抗凝固療法
+antifungal	抗真菌薬
+antiinflammatory	炎症を抑える
+antimicrobial	抗菌薬、抗菌の
+antinuclear	核に対する（抗体）
+antinuclear antibody	抗核抗体
+antiplatelet	抗血小板の
+antitumor	抗腫瘍の
+antiviral	抗ウイルス薬
+anuria	無尿
+aorta	大動脈
+aortic	大動脈の
+apixaban	アピキサバン
+apnea	無呼吸
+apoptosis	細胞死（アポトーシス）
+arm	（試験の）群
+arrhythmia	不整脈
+ascertainment	確認、把握
+ascites	腹水
+aspartate	アスパラギン酸
+aspartate aminotransferase	AST
+aspirate	吸引した検体
+aspiration	誤嚥、吸引
+aspiration pneumonia	誤嚥性肺炎
+aspirin	アスピリン
+assign	割り付ける
+asymptomatic	無症状の
+atherosclerosis	動脈硬化
+atherosclerotic	動脈硬化の
+atrial	心房の
+atrial fibrillation	心房細動
+atrium	心房
+atrophic gastritis	萎縮性胃炎
+attenuate	弱める
+attenuated	弱める
+attributable	〜が原因の
+attrition	脱落
+autoantibody	自己抗体
+autoimmune	自己免疫の
+autoimmunity	自己免疫
+autosomal	常染色体の
+azathioprine	アザチオプリン
+azotemia	高窒素血症
+bacteraemia	菌血症
+bacteremia	菌血症
+balanced crystalloid	緩衝晶質液（リンゲル液など）
+balanced crystalloids	緩衝晶質液（リンゲル液など）
+baseline	開始時（の値）、ベースライン
+bedside	ベッドサイドの
+benign	良性の
+beta blocker	β遮断薬
+beta-blocker	β遮断薬
+beta-blockers	β遮断薬
+between-group	群間の
+bias	偏り、バイアス
+bicarbonate	重炭酸
+bile	胆汁
+biliary	胆道の
+bilirubin	ビリルビン
+biomarker	バイオマーカー、目印となる検査値
+biomedical	生物医学の
+biopsy	生検
+biostatistics	医療統計学
+blinded	盲検化した
+blocker	遮断薬
+blood pressure	血圧
+bloodstream infection	血流感染
+body mass index	体格指数（BMI）
+body surface area	体表面積
+body-mass	体格の（body-mass index＝BMI）
+body-mass index	体格指数（BMI）
+body-surface area	体表面積
+bolus	急速投与、一度に入れる量
+bowel	腸
+bradycardia	徐脈
+broad-spectrum	広い範囲の菌に効く
+bronchodilator	気管支拡張薬
+cachexia	悪液質
+cancer	癌
+cannulation	カニューレの挿入
+capillary	毛細血管
+capillary refill time	毛細血管再充満時間（CRT）
+carcinoma	癌（上皮性）
+cardiac arrest	心停止
+cardiac output	心拍出量
+cardiogenic	心臓が原因の
+cardiogenic shock	心原性ショック
+cardiomyopathy	心筋症
+cardiopulmonary	心臓と肺の
+cardiopulmonary resuscitation	心肺蘇生
+case-control	症例対照の
+catecholamine	カテコラミン
+catheterization	カテーテル検査
+cause-specific	原因別の
+ceftriaxone	セフトリアキソン
+cellular	細胞の
+censored	打ち切りとした
+central venous pressure	中心静脈圧
+cerebrovascular	脳血管の
+checkpoint	チェックポイント
+chemokine	ケモカイン
+chemoradiotherapy	化学放射線療法
+chemotherapy	化学療法
+chi-square	カイ二乗検定
+cholangiocarcinoma	胆管癌
+cholangitis	胆管炎
+cholecystitis	胆嚢炎
+cholestasis	胆汁うっ滞（の）
+cholestatic	胆汁うっ滞（の）
+chromosomal	染色体の
+chronic	慢性の
+chronic kidney disease	慢性腎臓病（CKD）
+ciprofloxacin	シプロフロキサシン
+cirrhosis	肝硬変
+cirrhotic	肝硬変の
+cisplatin	シスプラチン
+clopidogrel	クロピドグレル
+coagulation	凝固
+coagulopathy	凝固障害
+cohort	コホート、追跡する集団
+coinfection	重複感染
+colectomy	結腸切除
+colitis	大腸炎
+collagen	コラーゲン
+colloid	膠質液
+colonic	結腸の
+colonoscopy	大腸内視鏡
+colorectal	大腸の
+coma	昏睡
+combination therapy	併用療法
+comorbid	併存する
+comorbidity	併存症
+compensated	代償された（代償性の）
+complete response	完全奏効
+compliance	遵守、治療を守ること
+composite	複合（評価項目など）
+computed tomography	コンピュータ断層撮影（CT）
+concomitant	同時に行う、併存する
+confer	もたらす
+confidence interval	信頼区間
+confirmatory	検証的な
+confounder	交絡（因子）
+confounding	交絡（因子）
+consensus	合意
+continuous infusion	持続投与
+contractility	収縮力
+contraindicated	禁忌の
+contraindication	禁忌
+contrast	造影（剤）、対比
+coronary	冠動脈の
+coronary artery disease	冠動脈疾患
+coronavirus	コロナウイルス
+corticosteroid	副腎皮質ステロイド
+cost-effective	費用対効果のよい
+cost-effectiveness	費用対効果
+cotransporter	共輸送体（SGLT2など）
+covariate	共変量
+creatinine	クレアチニン
+credible interval	信用区間（ベイズ統計）
+critical care	集中治療
+critical illness	重症の病気
+critically ill	重症の
+cross-sectional	横断的な
+crossover	交差（クロスオーバー）
+crystalloid	晶質液（生理食塩水、リンゲル液など）
+culture	培養
+cut-off	区切りの値
+cutoff	区切りの値
+cyclophosphamide	シクロホスファミド
+cyclosporine	シクロスポリン
+cytokine	サイトカイン
+cytology	細胞診
+cytomegalovirus	サイトメガロウイルス
+cytotoxic	細胞を傷害する
+data and safety monitoring board	データ安全性モニタリング委員会
+database	データベース
+de-escalation	（治療を）弱めること
+decision-making	意思決定
+decompensated	代償できなくなった（非代償性の）
+decompensation	代償不全
+deep vein thrombosis	深部静脈血栓症
+deep-vein thrombosis	深部静脈血栓症
+deescalation	（治療を）弱めること
+defibrillation	除細動
+dehydrogenase	脱水素酵素
+delirium	せん妄
+dendritic	樹状の
+dendritic cell	樹状細胞
+detectable	検出できる
+dexamethasone	デキサメタゾン
+diabetes mellitus	糖尿病
+dialysis	透析
+diastolic	拡張期の
+died	死亡した
+differential	鑑別の、差のある
+differential diagnosis	鑑別診断
+differentiation	分化
+discharge	退院、分泌物
+discontinuation	中止
+disease-free survival	無病生存期間
+disease-specific	その病気に特有の
+dissection	解離、郭清
+disseminated intravascular coagulation	播種性血管内凝固（DIC）
+distributive shock	血液分布異常性ショック
+diuretic	利尿薬
+diverticular	憩室の
+diverticulitis	憩室炎
+dobutamine	ドブタミン
+dopamine	ドパミン
+dose-dependent	用量に応じた
+dose-response	用量に応じた
+double-blind	二重盲検の
+down-regulation	発現や働きの低下
+downregulation	発現や働きの低下
+drainage	ドレナージ、排液
+drug-induced	薬剤による
+duodenal	十二指腸の
+duodenum	十二指腸
+dysbiosis	細菌叢の乱れ
+dysfunction	機能の低下、障害
+dysplasia	異形成
+dyspnea	息切れ、呼吸困難
+dyspnoea	息切れ、呼吸困難
+dysregulated	調節の乱れ
+dysregulation	調節の乱れ
+eGFR	（推算）糸球体ろ過量
+early-stage	早期の
+echocardiographic	心エコー（の）
+echocardiography	心エコー（の）
+edema	浮腫
+effectiveness	（実際の診療での）効果
+effector	効果を担う（細胞など）
+efficacy	有効性
+effusion	（胸水などの）貯留液
+ejection fraction	駆出率
+elderly	高齢の
+elective	予定の（手術）
+electrocardiogram	心電図（の）
+electrocardiographic	心電図（の）
+electrolyte	電解質
+elevated	上昇した
+elevation	上昇
+elicit	引き出す
+eligibility	適格性
+eligible	適格な、参加できる
+embolism	塞栓症
+emergency department	救急外来
+empiric	原因が分かる前に始める、経験的な
+empirical	原因が分かる前に始める、経験的な
+encephalopathy	脳症
+end point	評価項目
+end-point	評価項目
+end-stage	末期の
+endocarditis	心内膜炎
+endoscopic	内視鏡の
+endoscopic submucosal dissection	内視鏡的粘膜下層剥離術（ESD）
+endoscopy	内視鏡検査
+endothelial	血管内皮の
+endothelium	血管内皮
+endotracheal	気管内の
+endotracheal intubation	気管挿管
+endpoint	評価項目
+enhancement	造影効果、増強
+enrol	登録する
+enroll	登録する
+enrolled	登録する
+enrollment	登録
+enrolment	登録
+enteral	経腸の
+enteral nutrition	経腸栄養
+eosinophil	好酸球
+eosinophilia	好酸球増多
+eosinophilic	好酸球性の
+epidemiologic	疫学（の）
+epidemiological	疫学（の）
+epidemiology	疫学（の）
+epigenetic	後天的に遺伝子の働きを変える
+epinephrine	アドレナリン
+epithelial	上皮の
+erythematosus	（紅斑性の。lupus erythematosus＝エリテマトーデス）
+escalation	（治療を）強めること
+esophageal	食道の
+esophagitis	食道炎
+esophagogastric	食道胃の
+esophagogastroduodenoscopy	上部消化管内視鏡
+esophagus	食道
+etiologic	原因
+etiology	原因
+event rate	発生率
+evidence-based	根拠に基づく
+exacerbation	増悪、急に悪くなること
+exclusion criteria	除外基準
+expert opinion	専門家の意見
+exploratory	探索的な
+expression	発現
+extracellular	細胞外の
+extracorporeal	体外の
+extracorporeal membrane oxygenation	体外式膜型人工肺（ECMO）
+extrahepatic	肝外の
+extubation	抜管
+fatigue	だるさ、疲労
+fibrillation	細動
+fibroblast	線維芽細胞
+fibrosis	線維化
+fibrotic	線維化した
+finerenone	フィネレノン
+first-line	第一選択の、一次治療の
+firstline	第一選択の、一次治療の
+flare	再燃
+fludrocortisone	フルドロコルチゾン
+fluid	輸液、体液
+fluid responsiveness	輸液への反応性
+fluid resuscitation	輸液による蘇生
+fluorouracil	フルオロウラシル（5-FU）
+follow-up	追跡（期間）
+followup	追跡（期間）
+frail	虚弱な
+frailty	虚弱、フレイル
+fulminant	劇症の
+fungal	真菌の
+furosemide	フロセミド
+gallstone	胆石
+gastric	胃の
+gastritis	胃炎
+gastroenterology	消化器病学
+gastroesophageal	胃食道の
+gastroesophageal reflux disease	胃食道逆流症（GERD）
+gastrointestinal	消化管の
+gemcitabine	ゲムシタビン
+generalisability	ほかの集団に当てはまるか
+generalizability	ほかの集団に当てはまるか
+generalizable	ほかの集団に当てはまる
+genome	全遺伝情報、ゲノム
+genome-wide	ゲノム全体の
+genomewide	ゲノム全体の
+genomic	ゲノムの
+germline	生殖細胞系列の、生まれつきの
+glomerular	糸球体の
+glomerular filtration rate	糸球体ろ過量（GFR）
+glomerulonephritis	糸球体腎炎
+glucagon-like	グルカゴン様の（GLP-1など）
+glucocorticoid	グルココルチコイド、ステロイド
+glycated hemoglobin	糖化ヘモグロビン（HbA1c）
+glycemic	血糖の
+graft	移植片、グラフト
+gram-negative	グラム陰性の
+gram-positive	グラム陽性の
+guideline	診療ガイドライン
+half-life	半減期
+hazard	ハザード（ある時点で起こる勢い）
+hazard ratio	ハザード比
+health-related	健康に関連した
+heart failure	心不全
+heart rate	心拍数
+hematemesis	吐血
+hematologic	血液の、血液内科の
+hematology	血液の、血液内科の
+hematopoietic	造血の
+hematoxylin and eosin	HE染色
+hematuria	血尿
+hemodialysis	血液透析
+hemodynamic	血行動態（の）
+hemodynamics	血行動態（の）
+hemolysis	溶血（の）
+hemolytic	溶血（の）
+hemorrhage	出血
+hemorrhagic	出血性の
+hemorrhagic shock	出血性ショック
+hemostasis	止血
+hemostatic	止血の
+heparin	ヘパリン
+hepatic	肝臓の
+hepatic encephalopathy	肝性脳症
+hepatitis	肝炎
+hepatocellular	肝細胞の
+hepatocellular carcinoma	肝細胞癌
+hepatocyte	肝細胞
+hepatology	肝臓病学
+hepatorenal syndrome	肝腎症候群
+heterogeneity	ばらつき、異質性
+high-density	高密度の（HDL）
+high-dose	高用量の
+high-flow nasal cannula	高流量鼻カニュラ酸素療法
+high-flow nasal oxygen	高流量鼻カニュラ酸素療法
+high-grade	高度の、高悪性度の
+high-quality	質の高い
+high-risk	高リスクの
+histologic	組織（学）の
+histological	組織（学）の
+histology	組織（学）の
+histopathologic	病理組織の
+histopathological	病理組織の
+homogeneity	均一性
+honoraria	謝礼金
+hospitalization	入院
+hydrocortisone	ヒドロコルチゾン
+hypercalcemia	高カルシウム血症
+hypercapnia	高二酸化炭素血症（の）
+hypercapnic	高二酸化炭素血症（の）
+hyperglycemia	高血糖
+hyperkalemia	高カリウム血症
+hypernatremia	高ナトリウム血症
+hyperplasia	過形成
+hypertension	高血圧
+hypertensive	高血圧の
+hypocalcemia	低カルシウム血症
+hypoglycemia	低血糖
+hypokalemia	低カリウム血症
+hypomagnesemia	低マグネシウム血症
+hyponatremia	低ナトリウム血症
+hypoperfusion	低灌流、血流の不足
+hypophosphatemia	低リン血症
+hypotension	低血圧
+hypotensive	低血圧の
+hypovolemia	循環血液量の不足（による）
+hypovolemic	循環血液量の不足（による）
+hypoxemia	低酸素血症（の）
+hypoxemic	低酸素血症（の）
+hypoxia	低酸素（の）
+hypoxic	低酸素（の）
+iatrogenic	医療が原因の
+identifiable	特定できる
+idiopathic	原因不明の、特発性の
+immune checkpoint inhibitor	免疫チェックポイント阻害薬
+immune-mediated	免疫が関わる
+immunocompromised	免疫が低下した
+immunodeficiency	免疫不全
+immunoglobulin	免疫グロブリン
+immunohistochemical	免疫組織染色（の）
+immunohistochemistry	免疫組織染色（の）
+immunologic	免疫の
+immunomodulatory	免疫を調節する
+immunosuppressant	免疫抑制薬
+immunosuppression	免疫抑制
+immunosuppressive	免疫を抑える
+immunotherapy	免疫療法
+impairment	障害、機能の低下
+implantation	植え込み、留置
+implement	実施（する）
+implementation	実施（する）
+imputation	欠測値の補完
+in situ	その場の、上皮内の
+in vitro	試験管内で
+in vivo	生体内で
+in-hospital	入院中の
+incidence	発生率、罹患
+inclusion criteria	組み入れ基準
+indication	適応
+indolent	進行のゆっくりな
+infarction	梗塞
+inflammation	炎症
+inflammatory	炎症の
+inflammatory bowel disease	炎症性腸疾患（IBD）
+infliximab	インフリキシマブ
+informed consent	同意（説明を受けた上での）
+infusion	点滴、持続投与
+inhibitor	阻害薬
+inhibitory	抑制する
+initiate	始める
+initiated	始める
+initiation	開始
+inotrope	強心薬（の）
+inotropic	強心薬（の）
+inpatient	入院患者
+insidious	気づかないうちに進む
+institutional review board	倫理審査委員会
+insulin	インスリン
+insulin resistance	インスリン抵抗性
+intensive care unit	集中治療室（ICU）
+intent-to-treat	割り付けどおりに解析する（ITT）
+intention-to-treat	割り付けどおりに解析する（ITT）
+interferon	インターフェロン
+interim analysis	中間解析
+interleukin	インターロイキン
+interquartile	四分位の
+interquartile range	四分位範囲
+interstitial	間質の
+interstitial lung disease	間質性肺疾患
+intervention	介入、治療
+interventional	介入の
+intra-abdominal	腹腔内の
+intra-aortic balloon pump	大動脈内バルーンパンピング（IABP）
+intraabdominal	腹腔内の
+intraaortic balloon pump	大動脈内バルーンパンピング（IABP）
+intracellular	細胞内の
+intracranial	頭蓋内の
+intracranial hemorrhage	頭蓋内出血
+intrahepatic	肝内の
+intravascular	血管内の
+intravenous	静脈内の（に）
+intravenously	静脈内の（に）
+intubated	挿管された
+intubation	気管挿管
+invasive	侵襲的な、浸潤性の
+investigational	開発中の
+investigator-initiated	医師主導の
+irinotecan	イリノテカン
+iron deficiency	鉄欠乏
+irritable bowel syndrome	過敏性腸症候群（IBS）
+ischemia	虚血
+ischemic	虚血の
+jaundice	黄疸
+ketoacidosis	ケトアシドーシス
+kidney injury	（急性）腎障害（AKI）
+kidney replacement therapy	腎代替療法（透析など）
+kidney-replacement therapy	腎代替療法（透析など）
+kinase	リン酸化酵素（キナーゼ）
+laboratory	検査室、検査の
+lactate	乳酸
+lactate dehydrogenase	乳酸脱水素酵素（LDH）
+lactic acidosis	乳酸アシドーシス
+laparoscopic	腹腔鏡の
+late-stage	進行期の
+lesion	病変
+leucovorin	ロイコボリン
+leukemia	白血病
+levosimendan	レボシメンダン
+life-threatening	命にかかわる
+ligand	リガンド、受容体に結合する物質
+ligation	結紮
+lipoprotein	リポたんぱく
+liver failure	肝不全
+liver-related	肝臓に関連した
+loading dose	初回負荷量
+locally advanced	局所進行の
+log-rank	ログランク検定
+logistic regression	ロジスティック回帰
+long-standing	長く続く
+long-term	長期の
+longitudinal	縦断的な
+longterm	長期の
+loss to follow-up	追跡不能
+lost to follow-up	追跡不能
+low-density	低密度の（LDL）
+low-dose	低用量の
+low-grade	軽度の、低悪性度の
+low-risk	低リスクの
+lumen	内腔
+luminal	内腔の
+lymph node	リンパ節
+lymphocyte	リンパ球
+lymphocytic	リンパ球性の
+lymphoma	リンパ腫
+lymphopenia	リンパ球減少
+macrophage	マクロファージ
+magnetic resonance imaging	磁気共鳴画像（MRI）
+maintenance	維持（療法）
+malaise	倦怠感
+malignancy	悪性腫瘍
+malignant	悪性の
+malnutrition	低栄養
+manifestation	症状、現れ
+margin	限界（非劣性マージン）、断端
+masked	盲検化した
+mass	腫瘤、しこり
+mean	平均（値）／意味する
+mean arterial pressure	平均動脈圧（MAP）
+measurable	測定できる
+mechanical circulatory support	機械的循環補助
+mechanical ventilation	人工呼吸
+median	中央値
+melena	黒色便
+mellitus	（糖尿病の正式名の一部）
+meropenem	メロペネム
+mesenteric	腸間膜の
+meta-analysis	メタ解析
+metaanalysis	メタ解析
+metaplasia	化生
+metastasis	転移
+metastatic	転移性の
+metformin	メトホルミン
+methotrexate	メトトレキサート
+methylation	メチル化
+methylprednisolone	メチルプレドニゾロン
+microbial	微生物の
+microbiome	細菌叢
+microbiota	細菌叢
+microcirculation	微小循環（の）
+microcirculatory	微小循環（の）
+microenvironment	微小環境
+microvascular	微小循環（の）
+mild-to-moderate	軽度から中等度の
+millimole	ミリモル
+millimoles	ミリモル
+milrinone	ミルリノン
+mineralocorticoid	ミネラルコルチコイド
+missing data	欠測データ
+mitigate	和らげる
+mitochondrial	ミトコンドリアの
+mmol	ミリモル
+moderate-to-severe	中等度から重度の
+modified Rankin scale	修正ランキンスケール（生活の自立度）
+monoclonal	単クローンの
+monoclonal antibody	モノクローナル抗体
+monocyte	単球
+mononeuritis multiplex	多発単神経炎
+monotherapy	単剤療法
+morbidity	合併症、罹病
+morphologic	形態（の）
+morphology	形態（の）
+mortality	死亡（率）
+mucosa	粘膜
+mucosal	粘膜の
+multi-center	多施設の
+multicenter	多施設の
+multicentre	多施設の
+multidisciplinary	多職種の
+multidrug-resistant	多剤耐性の
+multifactorial	原因が多い
+multifocal	多発の
+multimodal	複数の方法を組み合わせた
+multiorgan	多臓器の（不全）
+multiple imputation	欠測値の補完
+multiple organ failure	多臓器の（不全）
+multiplicity	多重性
+murine	マウスの
+mutation	変異
+mutational	変異の
+mycophenolate	ミコフェノール酸モフェチル
+mycophenolate mofetil	ミコフェノール酸モフェチル
+myeloid	骨髄系の
+myeloma	骨髄腫
+myocardial	心筋の
+myocardial infarction	心筋梗塞
+myocarditis	心筋炎
+myocardium	心筋
+natriuretic peptide	ナトリウム利尿ペプチド（BNPなど）
+necrosis	壊死
+necrotic	壊死した
+necrotizing	壊死性の
+neoadjuvant	術前補助の
+neoplasia	腫瘍、新生物
+neoplasm	腫瘍、新生物
+neoplastic	腫瘍性の
+nephritis	腎炎
+nephrology	腎臓内科
+nephron	ネフロン
+nephropathy	腎症
+nephrotic syndrome	ネフローゼ症候群
+nephrotoxic	腎毒性の
+neurologic	神経の
+neurological	神経の
+neuromuscular	神経と筋の
+neuromuscular blockade	筋弛緩（薬の作用）
+neuropathy	神経障害、ニューロパチー
+neutropenia	好中球減少
+neutropenic	好中球の減った
+neutrophil	好中球
+new-onset	新たに発症した
+node	リンパ節、節
+nodule	結節
+non-inferior	非劣性の、劣らない
+non-inferiority	非劣性
+non-invasive	体に負担の少ない、非侵襲的な
+nonalcoholic	アルコールによらない
+nonfatal	死に至らない
+noninferior	非劣性の、劣らない
+noninferiority	非劣性
+noninvasive	体に負担の少ない、非侵襲的な
+nonspecific	特異的でない
+nonsteroidal	非ステロイド性の
+nonsteroidal anti-inflammatory drug	非ステロイド性抗炎症薬（NSAID）
+nonsteroidal antiinflammatory drug	非ステロイド性抗炎症薬（NSAID）
+noradrenaline	ノルアドレナリン
+norepinephrine	ノルアドレナリン
+number needed to treat	治療必要数（NNT）
+obesity	肥満
+observational	観察の
+obstruction	閉塞
+occlusion	閉塞
+octreotide	オクトレオチド
+odds	オッズ
+odds ratio	オッズ比
+off-label	適応外の
+oliguria	乏尿
+oncology	腫瘍学、がん診療
+one-sided	片側の（検定）
+onset	発症
+open-label	非盲検の
+opportunistic	日和見の
+oral	経口の（で）
+orally	経口の（で）
+organ dysfunction	臓器障害
+osmolality	浸透圧（モル浸透圧濃度）
+osteoporosis	骨粗しょう症
+out-of-hospital	病院の外での
+out-of-hospital cardiac arrest	院外心停止
+outcome	転帰、評価項目
+outpatient	外来患者
+overall survival	全生存期間
+overexpression	過剰な発現
+oversaw	監督した
+overseen	監督した
+oxaliplatin	オキサリプラチン
+oxidase	酸化酵素
+oxidative	酸化の
+oxygenation	酸素化
+palliative	緩和（ケア）の
+palpitation	動悸
+pancreatic	膵臓の
+pancreatitis	膵炎
+paracentesis	腹水穿刺
+parallel-group	並行群間の
+paralysis	麻痺、筋弛緩
+parenteral	腸を通さない（静脈などからの）
+parenteral nutrition	静脈栄養
+partial response	部分奏効
+pathogenesis	病気の起こる仕組み
+pathologic	病的な、病理（の）
+pathological	病的な、病理（の）
+pathology	病的な、病理（の）
+pathophysiologic	病態生理（の）
+pathophysiological	病態生理（の）
+pathophysiology	病態生理（の）
+patient-reported	患者が自分で報告した
+patient-years	人年
+pediatric	小児の
+peptic ulcer	消化性潰瘍
+peptide	ペプチド
+per-protocol	計画書どおりに治療した人の（解析）
+percutaneous	経皮的な、皮膚を通した
+percutaneous coronary intervention	経皮的冠動脈形成術（PCI）
+perforation	穿孔
+perfusion	灌流、血の巡り
+pericarditis	心膜炎
+perioperative	周術期の
+peritoneal	腹膜の
+peritoneal dialysis	腹膜透析
+peritonitis	腹膜炎
+pernicious anemia	悪性貧血
+person-years	人年
+pharmacokinetics	薬物動態
+pharmacologic	薬による（治療）
+pharmacological	薬による（治療）
+pharmacotherapy	薬による（治療）
+phenotype	表現型、病気の現れ方
+phenotypic	表現型の
+phenylephrine	フェニレフリン
+phosphatase	ホスファターゼ（酵素）
+phosphorylation	リン酸化
+physical examination	身体診察
+physiologic	生理的な
+piperacillin-tazobactam	ピペラシリン・タゾバクタム
+placebo	プラセボ、偽薬
+placebo-controlled	プラセボ対照の
+platelet	血小板
+platelet count	血小板数
+pneumonia	肺炎
+pneumonitis	肺臓炎
+pneumothorax	気胸
+polymorphism	（遺伝子の）多型
+polypectomy	ポリープ切除
+population-based	住民を対象とした
+portal	門脈の
+portal hypertension	門脈圧亢進症
+post hoc	後から行った（解析）
+postoperative	術後の
+power	検出力、力
+pre-specified	事前に定めた
+preclinical	臨床試験の前の（動物などでの）
+predefined	事前に定めた
+predictive	予測する
+predictor	予測因子
+prednisolone	プレドニゾロン
+prednisone	プレドニゾン
+preload	前負荷
+preoperative	術前の
+presentation	受診時の症状、発症の仕方
+prespecified	事前に定めた
+prevalence	有病率
+primary biliary cholangitis	原発性胆汁性胆管炎（PBC）
+primary end point	主要評価項目
+primary endpoint	主要評価項目
+primary outcome	主要評価項目
+primary sclerosing cholangitis	原発性硬化性胆管炎（PSC）
+pro-inflammatory	炎症を強める
+procalcitonin	プロカルシトニン
+prognosis	予後
+prognostic	予後を示す
+progression-free	進行のない
+progression-free survival	無増悪生存期間
+proinflammatory	炎症を強める
+prone	うつ伏せの、起こしやすい
+prone position	腹臥位（療法）
+prone positioning	腹臥位（療法）
+propensity	傾向
+propensity score	傾向スコア
+proportional hazards	比例ハザード
+proportional-hazards	比例ハザード
+prospective	前向きの
+protease	たんぱく分解酵素
+proteinuria	たんぱく尿
+prothrombin	プロトロンビン
+protocol	試験計画書、手順
+proton pump inhibitor	プロトンポンプ阻害薬（PPI）
+proton-pump	プロトンポンプの
+proton-pump inhibitor	プロトンポンプ阻害薬（PPI）
+pruritus	かゆみ
+pulmonary	肺の
+pulmonary edema	肺水腫
+pulmonary embolism	肺塞栓症
+purpura	紫斑
+quality of life	生活の質
+radiograph	X線写真
+radiographic	画像の、X線の
+radiologic	画像の、X線の
+radiological	画像の、X線の
+radiotherapy	放射線療法
+randomised	ランダムに割り付けた
+randomised controlled trial	ランダム化比較試験
+randomization	ランダム割り付け
+randomize	ランダムに割り付けた
+randomized	ランダムに割り付けた
+randomized clinical trial	ランダム化比較試験
+randomized controlled trial	ランダム化比較試験
+rash	発疹
+reactivation	再活性化
+readmission	再入院
+real-world	実際の診療の
+rebleeding	再出血
+receive	（治療を）受ける
+received	（治療を）受ける
+receptor	受容体
+recommendation	推奨
+rectal	直腸の
+recurrence	再発
+recurrent	再発する、繰り返す
+red cell	赤血球の
+red-cell	赤血球の
+reflux	逆流
+refractory	治療に反応しない、難治性の
+regimen	治療法（薬の組み合わせと量）
+regression	回帰（分析）、退縮
+regulatory	調節の、規制の
+relapse	再発（する）
+relative risk	相対リスク
+remission	寛解
+renal	腎臓の
+renal replacement therapy	腎代替療法（透析など）
+renal-replacement	腎代替の
+renal-replacement therapy	腎代替療法（透析など）
+renin	レニン
+reperfusion	再灌流
+representativeness	代表性
+rescue therapy	救済治療
+resectable	切除できる
+resected	切除した
+resection	切除
+resistance	耐性、抵抗
+respectively	それぞれ
+response rate	奏効率
+responsiveness	反応性
+restenosis	再狭窄
+resuscitation	蘇生
+retrospective	後ろ向きの
+revascularization	血行再建
+rheumatoid arthritis	関節リウマチ
+rheumatology	リウマチ・膠原病の診療科
+risk difference	リスク差
+risk ratio	相対リスク
+rituximab	リツキシマブ
+rivaroxaban	リバーロキサバン
+robust	確かな、頑健な
+saline	生理食塩水
+sample size	症例数
+sarcoidosis	サルコイドーシス
+sclerosing	硬化性の
+second-line	二次治療の
+secondary end point	副次評価項目
+secondary endpoint	副次評価項目
+secondary outcome	副次評価項目
+sedation	鎮静
+sedative	鎮静薬
+seizure	けいれん、発作
+sensitivity	感度、感受性
+sensitivity analysis	感度分析
+sepsis	敗血症
+septic	敗血症の
+septic shock	敗血症性ショック
+sequela	後遺症
+sequelae	後遺症
+serious adverse event	重篤な有害事象
+serologic	血清学の、抗体検査の
+serological	血清学の、抗体検査の
+seropositive	抗体検査が陽性の
+sham	偽の（手技）
+shock	ショック（循環が保てない状態）
+short-term	短期の
+side effect	副作用
+side-effect	副作用
+significance	有意性、重要性
+significant	（統計で）有意な、重要な
+single-blind	単盲検の
+single-center	単施設の
+single-centre	単施設の
+somatic	体細胞の、体の
+source control	感染源の処置
+specificity	特異度、特異性
+specimen	検体
+spironolactone	スピロノラクトン
+spontaneous bacterial peritonitis	特発性細菌性腹膜炎
+squamous cell carcinoma	扁平上皮癌
+squamous-cell carcinoma	扁平上皮癌
+stage	病期、段階
+staging	病期の決定
+standard deviation	標準偏差
+standard error	標準誤差
+standard of care	標準治療、通常の治療
+statin	スタチン
+statistical power	検出力
+status epilepticus	てんかん重積状態
+steatohepatitis	脂肪肝炎
+steatosis	脂肪の沈着、脂肪肝
+stem cell	幹細胞
+stem-cell	幹細胞
+stenosis	狭窄
+stent	ステント
+stratified	層別した
+stratify	層別した
+stroke	脳卒中、（心臓の）1回の拍出
+stroke volume	1回拍出量
+stromal	間質の
+subacute	亜急性の
+subarachnoid hemorrhage	くも膜下出血
+subclinical	症状の出ない（段階の）
+subcutaneous	皮下の（に）
+subcutaneously	皮下の（に）
+subgroup	サブグループ、部分集団
+submucosal	粘膜下の
+subsequent	その後の
+subtype	亜型、分類の1つ
+superiority	優越性
+supplementary	補足の
+supplementation	補充
+supportive care	支持療法
+surrogate	代わりの指標、代理の
+survival	生存（率）
+susceptibility	感受性、かかりやすさ
+swelling	腫れ
+symptomatic	症状のある
+syncope	失神
+synthase	合成酵素
+systematic review	系統的レビュー
+systemic lupus erythematosus	全身性エリテマトーデス（SLE）
+systolic	収縮期の
+tachycardia	頻脈
+tacrolimus	タクロリムス
+tamponade	タンポナーデ
+taper	漸減する
+tapering	漸減する
+targeted therapy	分子標的療法
+tenderness	圧痛
+terlipressin	テルリプレシン
+tertiary	三次（医療機関）の
+threshold	基準値、閾値
+thrombocytopenia	血小板減少
+thromboembolic	血栓塞栓症（の）
+thromboembolism	血栓塞栓症（の）
+thrombolysis	血栓溶解（の）
+thrombolytic	血栓溶解（の）
+thrombotic	血栓性の
+thrombus	血栓
+tidal volume	1回換気量
+time-to-event	発生までの時間の
+titrate	量を調節する
+titrated	量を調節する
+titration	用量の調節
+tolerability	忍容性、続けられるか
+tomographic	断層撮影（の）
+tomography	断層撮影（の）
+tracheostomy	気管切開
+transcriptional	転写の
+transfusion	輸血
+translational	基礎から臨床へつなぐ
+translocation	移動、転座
+transmembrane	膜を貫通する
+transplantation	移植
+traumatic brain injury	外傷性脳損傷
+treatable	治療できる
+treatment-related	治療に関連した
+trial	（臨床）試験
+triglyceride	中性脂肪
+troponin	トロポニン
+tubular	尿細管の
+tumor	腫瘍
+tumor necrosis factor	腫瘍壊死因子（TNF）
+two-sided	両側の（検定）
+type 2 diabetes	2型糖尿病
+tyrosine	チロシン
+tyrosine kinase	チロシンキナーゼ
+ulcer	潰瘍
+ulcerative	潰瘍性の
+ulcerative colitis	潰瘍性大腸炎
+ultrasonographic	超音波検査（の）
+ultrasonography	超音波検査（の）
+ultrasound	超音波検査（の）
+unacceptable	許容できない
+unadjusted	補正していない
+unavailable	利用できない
+unblinded	盲検でない、割り付けが分かっている
+uncomplicated	合併症のない
+undergo	（検査や手術を）受ける
+undergone	（検査や手術を）受ける
+underlying	背景にある、もとの
+underwent	（検査や手術を）受ける
+unresectable	切除できない
+untreated	治療していない
+up-regulation	発現や働きの増加
+upper gastrointestinal bleeding	上部消化管出血
+upregulation	発現や働きの増加
+urea	尿素
+uremia	尿毒症（の）
+uremic	尿毒症（の）
+usefulness	有用さ
+ustekinumab	ウステキヌマブ
+usual care	標準治療、通常の治療
+valvular	弁の
+vancomycin	バンコマイシン
+variceal	静脈瘤の
+varices	静脈瘤
+vasculitis	血管炎
+vasoactive	血管作動性の
+vasoconstriction	血管の収縮
+vasodilatation	血管の拡張
+vasodilation	血管の拡張
+vasodilator	血管拡張薬
+vasodilatory	血管拡張性の
+vasoplegia	血管の緊張が落ちた状態
+vasopressin	バソプレシン
+vasopressor	昇圧薬
+vedolizumab	ベドリズマブ
+veno-arterial	静脈脱血・動脈送血の（VA）
+veno-venous	静脈脱血・静脈送血の（VV）
+venoarterial	静脈脱血・動脈送血の（VA）
+venous thromboembolism	静脈血栓塞栓症
+venovenous	静脈脱血・静脈送血の（VV）
+ventilation	換気、人工呼吸
+ventilator	人工呼吸器
+ventilatory	換気の
+ventricle	心室、脳室
+ventricular	心室の
+ventricular fibrillation	心室細動
+versus	対、〜と比べて
+vs	対、〜と比べて
+warfarin	ワルファリン
+warrant	必要とする、正当とする
+warranted	必要とする、正当とする
+weaning	（人工呼吸器などからの）離脱
+were	〜だった（areの過去形）
+white cell	白血球の
+white-cell	白血球の
+wild-type	野生型の、変異のない
+withdrawal	中止、撤回
+withheld	行わない、差し控える
+withhold	行わない、差し控える
+work	働き、仕事
+work-up	原因を調べる検査
+workup	原因を調べる検査
+year-old	〜歳の

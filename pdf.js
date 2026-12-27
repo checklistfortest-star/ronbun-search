@@ -26,7 +26,17 @@ export async function viewer(root,buf,start,onPage,onDraw=()=>{}){const d=await 
   const sc=()=>{const y=top()+innerHeight*.35;let n=1;for(const w of W){if(w.e.getBoundingClientRect().top<=y)n=w.n;else break}if(n!==cur){cur=n;onPage(n,W.length)}};
   const rs=()=>{const n=cur;size();W.forEach(w=>{if(w.done){w.done=0;draw(w)}});go(n)};let lastW=innerWidth;const rz=()=>{if(innerWidth!==lastW){lastW=innerWidth;rs()}};
   addEventListener("scroll",sc,{passive:true});addEventListener("resize",rz);go(start);
-  return{go,page:()=>cur,zoom(f){const z=Math.max(1,Math.min(4,zoom*f));if(z!==zoom){zoom=z;rs()}},close(){dead=true;io.disconnect();removeEventListener("scroll",sc);removeEventListener("resize",rz);W.forEach(drop);d.destroy()}}}
+  // 押した場所の英単語。ページの語を順に並べ、それぞれの位置（ページ幅と高さに対する割合）を持つ
+  const words=w=>w.words||(w.words=(async()=>{const m=await load(),p=await d.getPage(w.n),v=p.getViewport({scale:1}),c=await p.getTextContent(),cx=document.createElement("canvas").getContext("2d");let s="",at=[],pr=null;
+    for(const it of c.items){const t=it.str||"";if(t){const f=m.Util.transform(v.transform,it.transform),z=Math.hypot(f[2],f[3])||1;if(Math.abs(f[1])<z*.1&&it.width>0){
+        if(pr&&!/\s$/.test(s)&&(Math.abs(pr.y-f[5])>z*.5||f[4]-pr.x>z*.12||f[4]<pr.x-z))s+=Math.abs(pr.y-f[5])>z*.5?"\n":" ",at.push(null);
+        cx.font=`100px ${c.styles[it.fontName]?.fontFamily||"serif"}`;const W=cx.measureText(t).width||1;let a=0,k="";for(const ch of t){k+=ch;const b=cx.measureText(k).width/W,q={x0:f[4]+a*it.width,x1:f[4]+b*it.width,y0:f[5]-z*.85,y1:f[5]+z*.25};a=b;for(const u of ch.normalize("NFKC")){s+=u;for(let g=0;g<u.length;g++)at.push(q)}}
+        pr={x:f[4]+it.width,y:f[5]}}}if(it.hasEOL&&!s.endsWith("\n")){s+="\n";at.push(null)}}
+    const o=[];let end=0;for(const r of s.matchAll(/[A-Za-zÀ-ɏ]+(?:(?:[-‐‑­]\n?|['’])[A-Za-zÀ-ɏ0-9]+)*/g)){const br=/[-‐‑­]\n/.test(r[0]),L=[];for(let i=r.index;i<r.index+r[0].length;i++){const q=at[i];if(!q)continue;const l=L[L.length-1];if(l&&Math.abs(l.y0-q.y0)<2&&q.x0>=l.x0-1){l.x1=Math.max(l.x1,q.x1)}else L.push({...q})}
+      o.push({w:r[0].replace(/[‐‑­]/g,"-").replace(/\n/g,""),alt:br?r[0].replace(/[-‐‑­]\n/g,""):"",cut:/[^\s]/.test(s.slice(end,r.index)),box:L.map(l=>[l.x0/v.width,l.y0/v.height,(l.x1-l.x0)/v.width,(l.y1-l.y0)/v.height])});end=r.index+r[0].length}return o})().catch(e=>{w.words=null;throw e}));
+  const word=async(x,y)=>{const e=document.elementFromPoint(x,y)?.closest?.(".page");if(!e||!e.querySelector("canvas"))return null;const w=W[e.dataset.n-1],r=e.getBoundingClientRect(),O=await words(w);let best=-1,m=1e9;const px=(x-r.left)/r.width,py=(y-r.top)/r.height;
+    O.forEach((o,i)=>o.box.forEach(([a,b,c,h])=>{const dx=Math.max(a-px,0,px-a-c)*r.width,dy=Math.max(b-py,0,py-b-h)*r.height,q=Math.hypot(dx,dy);if(q<m){m=q;best=i}}));return{e,all:O,i:m<=10?best:-1}};
+  return{word,go,page:()=>cur,zoom(f){const z=Math.max(1,Math.min(4,zoom*f));if(z!==zoom){zoom=z;rs()}},close(){dead=true;io.disconnect();removeEventListener("scroll",sc);removeEventListener("resize",rz);W.forEach(drop);d.destroy()}}}
 // 原文の図：端末にあるPDFの1ページから、図の部分だけを描く（図そのものは公開データに含めない）
 export async function crop(buf,n,[x0,y0,x1,y1],w){const d=await openPdf(buf);try{const p=await d.getPage(n),v=p.getViewport({scale:1}),bw=(x1-x0)*v.width,bh=(y1-y0)*v.height;
   const s=Math.min(Math.max(w*Math.min(devicePixelRatio||1,3),1100)/bw,Math.sqrt(6e6/(bw*bh))),vp=p.getViewport({scale:s,offsetX:-x0*v.width*s,offsetY:-y0*v.height*s}),c=document.createElement("canvas");
