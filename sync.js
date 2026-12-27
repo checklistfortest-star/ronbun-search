@@ -1,4 +1,4 @@
-// 読んだ印とマーカーを、本人のGitHubの非公開リポジトリを通して端末間でそろえる。PDFと解説は送らない。
+// 読んだ印、マーカー、問題の結果を、本人のGitHubの非公開リポジトリを通して端末間でそろえる。PDFと解説は送らない。
 // 鍵はこの端末のlocalStorageだけに置く。非公開でないリポジトリと、権限の広い旧式の鍵は受け付けない。
 import*as I from"./ink.js";
 const KEY="ronbun-sync-key",SEEN="ronbun-sync-seen",LAST="ronbun-sync-last",API="https://api.github.com/repos/";
@@ -20,16 +20,16 @@ const hash=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCode
 const b64=s=>{const u=new TextEncoder().encode(s);let o="";for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
 async function tree(){const r=await call("/git/trees/HEAD?recursive=1");if(r.status===409)return new Map();if(!r.ok)throw new Stop(say(r.status));const j=await r.json();if(j.truncated)throw new Stop("置き場のファイルが多すぎて読み切れません");return new Map(j.tree.filter(x=>x.type==="blob").map(x=>[x.path,x.sha]))}
 async function once(){
-  const T=await tree(),seen=JSON.parse(localStorage.getItem(SEEN)||"{}"),changed={reads:false,ink:[]};let clash=false;
-  const local=async p=>p==="reads.json"?sorted(app.reads()):sorted((await I.all())[p.slice(4,-5)]||{});
-  const ink=await I.all(),paths=new Set(["reads.json",...Object.keys(ink).map(k=>`ink/${k}.json`),...[...T.keys()].filter(p=>/^ink\/[0-9a-f]{64}\.json$/.test(p))]);
+  const T=await tree(),seen=JSON.parse(localStorage.getItem(SEEN)||"{}"),changed={ink:[]};let clash=false;
+  const local=async p=>app.data[p]?sorted(app.data[p].get()):sorted((await I.all())[p.slice(4,-5)]||{});
+  const ink=await I.all(),paths=new Set([...Object.keys(app.data),...Object.keys(ink).map(k=>`ink/${k}.json`),...[...T.keys()].filter(p=>/^ink\/[0-9a-f]{64}\.json$/.test(p))]);
   for(const p of paths){const rs=T.get(p)||"",s=seen[p]||{};let mine=await local(p),theirs=null;if(s.r===rs&&s.l===hash(mine))continue;
     if(rs&&s.r!==rs){const r=await call("/git/blobs/"+rs,{raw:true});if(!r.ok)throw new Stop(say(r.status));let j;try{j=JSON.parse(await r.text())}catch{throw new Stop("置き場のデータを読めませんでした。消さずに止めています")}
-      theirs=sorted(j);if(p==="reads.json"){const[a,b]=app.merge(j);if(a||b)changed.reads=true}else{const k=p.slice(4,-5),[a,b]=await I.merge({[k]:j});if(a||b)changed.ink.push(k)}mine=await local(p)}
+      theirs=sorted(j);if(app.data[p]){if(app.data[p].merge(j))changed[p]=true}else{const k=p.slice(4,-5),[a,b]=await I.merge({[k]:j});if(a||b)changed.ink.push(k)}mine=await local(p)}
     let sha=rs;if(mine!=="{}"&&(theirs===null||theirs!==mine)){const r=await call("/contents/"+p,{method:"PUT",body:JSON.stringify({message:"sync",content:b64(mine),...(rs?{sha:rs}:{})})});
       if(r.status===409||r.status===422){clash=true;continue}if(!r.ok)throw new Stop(say(r.status));sha=(await r.json()).content.sha}
     seen[p]={r:sha,l:hash(mine)};if(linked())localStorage.setItem(SEEN,JSON.stringify(seen))}
-  if(changed.reads||changed.ink.length)app.changed(changed);return clash}
+  if(Object.keys(changed).length>1||changed.ink.length)app.changed(changed);return clash}
 // 同時に書いた端末があれば、読み直して合わせてからもう一度書く
 export function sync(){if(!linked())return Promise.resolve();if(busy){again=true;return busy}clearTimeout(timer);dirty=false;
   busy=(async()=>{try{let n=0;while(await once())if(++n>4)throw new Error("ほかの端末と重なりました。少し待って、もう一度試します");state={err:"",at:new Date().toISOString()};if(linked())localStorage.setItem(LAST,state.at)}

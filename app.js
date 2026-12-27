@@ -4,6 +4,8 @@ import{readPages,viewer,crop}from"./pdf.js";
 import*as I from"./ink.js";
 import*as Y from"./sync.js";
 import*as K from"./chara.js";
+import*as Q from"./quiz.js";
+import*as X from"./export.js";
 const $=document.getElementById("app"),nav=document.getElementById("nav"),toastEl=document.getElementById("toast");
 // 画面の文字はすべてtextContentで入れる（論文由来の文字をHTMLとして解釈させない）
 function h(t,a,...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(n==="class")e.className=v;else e.setAttribute(n,v===true?"":v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false));return e}
@@ -47,8 +49,9 @@ async function boot(){
     document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&navigator.onLine)try{await(await reg).update()}catch{}});
     navigator.serviceWorker.addEventListener("controllerchange",()=>{if(old&&!document.querySelector(".upd"))document.body.append(h("button",{class:"upd",role:"status",onclick:()=>location.reload()},"新しい解説が届きました。押すと切り替わります"))})}
   addEventListener("hashchange",route);route();
-  Y.start({reads,merge:m=>mergeReads(JSON.stringify({app:RD,marks:m})),status:()=>onSync&&onSync(),changed:c=>{
-    if(c.reads){document.querySelectorAll("[data-rd]").forEach(b=>{const d=docs.find(x=>x.id===b.dataset.rd);d&&paint(b,isRead(d))});if(onRead)onRead(true)}
+  Y.start({data:{"reads.json":{get:reads,merge:m=>mergeReads(JSON.stringify({app:RD,marks:m})).some(Boolean)},"quiz.json":{get:Q.all,merge:m=>Q.merge(m)>0}},status:()=>onSync&&onSync(),changed:c=>{
+    if(c["quiz.json"]){badge();if(location.hash==="#/quiz")quizHome()}
+    if(c["reads.json"]){document.querySelectorAll("[data-rd]").forEach(b=>{const d=docs.find(x=>x.id===b.dataset.rd);d&&paint(b,isRead(d))});if(onRead)onRead(true)}
     if(c.ink.length&&board&&c.ink.includes(board.sha))board.bd.reload().catch(()=>{})}});
   if(standalone())autoSave()}
 const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
@@ -69,10 +72,10 @@ async function fetchPdf(d){const r=await fetch(d.p.pdf);if(!r.ok)throw new Error
   try{await S.savePaper(d.sha,b,null,{name:d.p.title,added:d.p.added,pub:true});have.add(d.sha)}catch{toast("端末の空きが足りず、原文を保存できませんでした")}return b}
 
 function route(){const to=location.hash||"#/";if(cur)scroll[cur]=scrollY;const back=cur;cur=to;gen++;onRead=null;onSync=null;board=null;if(view){view.close();view=null}document.body.classList.remove("pdf");
-  const[,a,id,pg]=to.split("/"),tab=a==="search"?1:a==="import"?2:a==="about"?3:0;
+  const[,a,id,pg]=to.split("/"),tab=a==="search"?1:a==="quiz"?2:a==="import"?3:a==="about"?4:0;badge();
   [...nav.children].forEach((n,i)=>i===tab?n.setAttribute("aria-current","page"):n.removeAttribute("aria-current"));
   const d=id&&docs.find(x=>x.id===decodeURIComponent(id));
-  if(a==="p")d?paper(d):missing();else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="import")imports();else if(a==="about")about();else if(a==="marks")marks();else list();
+  if(a==="p")d?paper(d):missing();else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="quiz")id==="go"?drill():quizHome();else if(a==="import")imports();else if(a==="about")about();else if(a==="marks")marks();else list();
   if(a!=="pdf")scrollTo(0,(a==="p"&&!back.startsWith("#/pdf"))?0:(scroll[to]||0))}
 const show=(...k)=>$.replaceChildren(...k.flat(9).filter(Boolean));
 const missing=()=>show(h("p",{class:"empty"},"この論文は見つかりませんでした。"),h("a",{class:"btn",href:"#/"},"論文の一覧へ"));
@@ -142,16 +145,63 @@ function sect(d,s,n){const c=x=>[x.t,pg(d,x.p),src(x)];return[!(s.part==="note")
   s.steps&&h("ol",{class:"steps"},s.steps.map(x=>h("li",{},h("b",{},x.k),h("p",{},c(x))))),
   s.table&&(s.part==="note"?h("ul",{class:"notes"},s.table.map(x=>h("li",{},h("b",{},x.k),h("p",{},c(x))))):h("div",{class:"tw"},h("table",{},s.table.map(r=>h("tr",{},h("th",{scope:"row"},r.k),h("td",{},c(r))))))),
   s.items&&(s.list?h("ul",{},s.items.map(x=>h("li",{},c(x)))):s.items.map(x=>h("p",{},c(x))))]}
-// 問題演習：選ぶと正誤と解説が出る。選択肢の並びは開くたびに変わる
-function quiz(d,z,i,n){const C=[z.o,...z.x].map(t=>({t,r:Math.random()})).sort((a,b)=>a.r-b.r),ans=h("div",{class:"qa","aria-live":"polite"}),face=h("span",{class:"tea"},art(K.sensei("ask"))),mood=m=>{face.replaceChildren(art(K.sensei(m)));face.classList.add(m==="ok"?"hop":"tilt")};
-  const bs=C.map(({t})=>h("button",{class:"qc",onclick:e=>{const ok=t===z.o;bs.forEach((b,j)=>{const hit=C[j].t===z.o;b.disabled=true;if(hit||b===e.currentTarget){b.classList.add(hit?"ok":"ng");b.prepend(h("b",{},hit?"正解":"誤り"))}});
-    mood(ok?"ok":"ng");ans.replaceChildren(h("p",{class:ok?"done":"err"},ok?"正解です。":"正解は別の選択肢です。"),h("p",{},z.a.t,pg(d,z.a.p),src(z.a)),h("button",{class:"link",onclick:()=>box.replaceWith(quiz(d,z,i,n))},"もう一度解く"))}},h("span",{},t)));
-  const box=h("div",{class:"quiz"},h("div",{class:"ask"},face,h("div",{class:"bub"},n>1&&h("div",{class:"lab"},`問題 ${i+1}`),h("p",{class:"qq"},z.q))),bs,ans);return box}
+// 問題演習：選ぶと正誤と解説が出て、結果が端末に残る。選択肢の並びは開くたびに変わる
+// o.run：「問題」の画面で解くときの、その問題の状態（並びと選んだ答え）。戻ってきたときに同じ形で出す
+const md=x=>{const[,m,d]=x.split("-");return`${+m}月${+d}日`},qkey=(d,i)=>`${d.id}#${i}`;
+const later=(x,ok)=>!x?"":!ok?"明日、もう一度出します。":x.d?x.s?`次の復習は${md(x.d)}です。`:`復習は${md(x.d)}に出します。`:x.s?"この問題の復習は、これで終わりです。":"";
+function quiz(d,z,i,n,o={}){const T=[z.o,...z.x],R=o.run,ord=R&&R.ord||T.map((_,j)=>[Math.random(),j]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),C=ord.map(j=>T[j]);if(R)R.ord=ord;
+  const ans=h("div",{class:"qa","aria-live":"polite"}),face=h("span",{class:"tea"},art(K.sensei("ask"))),mood=m=>{face.replaceChildren(art(K.sensei(m)));face.classList.add(m==="ok"?"hop":"tilt")};
+  const pick=(j,old)=>{const ok=ord[j]===0;let x=null;if(!old)try{x=Q.answer(qkey(d,i),ok);Y.touch();badge()}catch{toast("端末に保存できず、結果を記録できませんでした")}
+    bs.forEach((b,k)=>{const hit=ord[k]===0;b.disabled=true;if(hit||k===j){b.classList.add(hit?"ok":"ng");b.prepend(h("b",{},hit?"正解":"誤り"))}});
+    const msg=old?R.msg:later(x,ok);if(R){R.pick=j;R.ok=ok;R.msg=msg}
+    mood(ok?"ok":"ng");ans.replaceChildren(...[h("p",{class:ok?"done":"err"},ok?"正解です。":"正解は別の選択肢です。"),h("p",{},z.a.t,pg(d,z.a.p),src(z.a)),msg&&h("p",{class:"sub"},msg),!R&&h("button",{class:"link",onclick:()=>box.replaceWith(quiz(d,z,i,n))},"もう一度解く")].filter(Boolean));if(o.done)o.done(ok,old)};
+  const bs=C.map((t,j)=>h("button",{class:"qc",onclick:()=>pick(j)},h("span",{},t)));
+  const box=h("div",{class:"quiz"},h("div",{class:"ask"},face,h("div",{class:"bub"},n>1&&h("div",{class:"lab"},`問題 ${i+1}`),h("p",{class:"qq"},z.q))),bs,ans);if(R&&R.pick!=null)pick(R.pick,1);return box}
+
+// 「問題」の画面：今日の復習、範囲を決めて解く、領域ごとの成績
+const RUN="ronbun-run",bank=()=>docs.filter(d=>d.p).flatMap(d=>(d.p.quiz||[]).map((z,i)=>({d,z,i,k:qkey(d,i)})));
+const badge=()=>{const m=Q.all(),t=Q.day(),n=bank().filter(x=>Q.due(Q.read(m[x.k]),t)).length,a=nav.children[2];let e=a.querySelector("b");if(!n)return e&&e.remove();if(!e)a.append(e=h("b",{class:"num"}));e.textContent=n>99?"99+":n;e.setAttribute("aria-label",`今日の復習 ${n}問`)};
+const getRun=()=>{try{const r=JSON.parse(localStorage.getItem(RUN));return r&&Array.isArray(r.q)&&r.q.length?r:null}catch{return null}},setRun=r=>{try{localStorage.setItem(RUN,JSON.stringify(r))}catch{}};
+const start=(L,name)=>{const mix=L.map(x=>[Math.random(),x.k]).sort((a,b)=>a[0]-b[0]).map(x=>({k:x[1]}));setRun({name,i:0,q:mix});scroll["#/quiz/go"]=0;if(location.hash==="#/quiz/go"){drill();scrollTo(0,0)}else location.hash="#/quiz/go"};
+const SCOPE=[["new","まだ解いていない",r=>!r],["miss","間違えた",r=>!!r&&(!!r.d||!r.ok)],["read","読んだ論文",(r,x)=>isRead(x.d)],["","すべて",()=>true]];
+function quizHome(){const m=Q.all(),t=Q.day(),B=bank().map(x=>({...x,r:Q.read(m[x.k])})),D=B.filter(x=>Q.due(x.r,t)),wait=B.filter(x=>x.r&&x.r.d&&x.r.d>t),done=B.filter(x=>x.r),run=getRun(),left=run&&run.i<run.q.length;
+  if(st.qs==null)st.qs="new";if(!st.qn)st.qn=10;const sc=SCOPE.find(x=>x[0]===st.qs)||SCOPE[0],inA=x=>!st.qa||x.d.areas.includes(st.qa),L=B.filter(x=>inA(x)&&sc[2](x.r,x));
+  const set=(k,v)=>()=>{st[k]=v;saveUi();const y=scrollY;quizHome();scrollTo(0,y)},chip=(on,f,n,c,s)=>h("button",{class:"chip",style:s||null,"aria-pressed":String(on),onclick:f},n,c!=null&&h("small",{},c));
+  const areas=AREAS.map(a=>[a,B.filter(x=>x.d.areas.includes(a)&&sc[2](x.r,x)).length]).filter(([a])=>B.some(x=>x.d.areas.includes(a)));
+  const rate=AREAS.map(a=>{const X=done.filter(x=>x.d.areas.includes(a)),n=X.reduce((s,x)=>s+x.r.n,0),r=X.reduce((s,x)=>s+x.r.r,0);return{a,c:X.length,all:B.filter(x=>x.d.areas.includes(a)).length,n,r,few:n<5,p:n?Math.round(r/n*100):0}}).filter(x=>x.c).sort((x,y)=>x.few-y.few||x.p-y.p);
+  const say=D.length?`復習が${D.length}問あります。\n忘れかけた今が解きどきです。`:left?"前回の続きが残っています。":done.length?"今日の復習はありません。\n新しい問題はどうですか。":"間違えた問題は、\n明日また出します。";
+  show(h("h1",{class:"paw"},"問題"),h("div",{class:"ask top"},h("span",{class:"tea"},art(K.sensei("ask"))),h("div",{class:"bub"},say)),
+    D.length>0&&h("button",{class:"btn",onclick:()=>start(D,"今日の復習")},`今日の復習を始める（${D.length}問）`),
+    left&&h("a",{class:"btn ghost",href:"#/quiz/go"},`${run.name}の続きを解く（${run.i+1} / ${run.q.length}）`),
+    wait.length>0&&h("p",{class:"sub"},`このあと復習に出る問題：${wait.length}問（次は${md(wait.map(x=>x.r.d).sort()[0])}）`),
+    h("h2",{class:"part"},"範囲を決めて解く"),h("div",{class:"lab"},"どの問題"),h("div",{class:"chips"},SCOPE.map(([k,n,f])=>chip(sc[0]===k,set("qs",k),n,B.filter(x=>inA(x)&&f(x.r,x)).length))),
+    h("div",{class:"lab"},"領域"),h("select",{class:"wide","aria-label":"領域",onchange:e=>set("qa",e.target.value)()},h("option",{value:""},`すべて（${B.filter(x=>sc[2](x.r,x)).length}問）`),areas.map(([a,c])=>h("option",{value:a,selected:st.qa===a},`${a}（${c}問）`))),
+    h("div",{class:"lab"},"問題の数"),h("div",{class:"chips"},[5,10,20].map(n=>chip(st.qn===n,set("qn",n),`${n}問`))),
+    L.length?h("button",{class:"btn"+(D.length?" ghost":""),onclick:()=>start(L.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).slice(0,st.qn).map(x=>x[1]),[st.qa,sc[0]?sc[1]:""].filter(Boolean).join("・")||"すべての問題")},`${Math.min(st.qn,L.length)}問を解く`):h("p",{class:"empty"},"この範囲の問題はありません。"),
+    rate.length>0&&[h("h2",{class:"part"},"領域ごとの成績"),h("p",{class:"sub"},`${B.length}問のうち${done.length}問を解きました。5問以上解いた領域は、正答率の低い順に並びます。押すと、その領域を選びます。`),h("div",{class:"bars rate"},rate.map(x=>h("button",{class:"rt",onclick:()=>{st.qa=x.a;st.qs="";saveUi();quizHome();scrollTo(0,0)}},h("span",{class:"bk"},x.a,h("small",{},`${x.c} / ${x.all}問`)),x.few?h("span",{class:"br sub"},`正解 ${x.r} / ${x.n}（まだ少ないので、率は出しません）`):h("span",{class:"br"},h("span",{class:"bt"},h("i",{class:"a",style:`width:${x.p}%`})),h("span",{class:"bv"},`${x.p}%`)))))])}
+function drill(){const run=getRun(),B=new Map(bank().map(x=>[x.k,x]));if(!run)return location.replace("#/quiz");run.q=run.q.filter(x=>B.has(x.k));if(!run.q.length)return location.replace("#/quiz");
+  const bar=h("div",{class:"top"},h("a",{class:"link",href:"#/quiz"},"やめる"),h("span",{class:"sub"},run.name));
+  if(run.i>=run.q.length){const ok=run.q.filter(x=>x.ok).length,ng=run.q.filter(x=>!x.ok),all=ok===run.q.length;
+    return show(h("h1",{class:"paw"},"おつかれさまでした"),h("div",{class:"ask top"},h("span",{class:"tea"},art(K.sensei(all?"ok":"ask"))),h("div",{class:"bub"},`${run.q.length}問のうち、${ok}問が正解でした。`,ng.length>0&&"\n間違えた問題は、明日また出します。")),
+      ng.length>0&&[h("h2",{class:"part"},"間違えた問題の論文"),h("ul",{class:"list"},[...new Set(ng.map(x=>B.get(x.k).d))].map(d=>h("li",{},head(d))))],h("a",{class:"btn",href:"#/quiz"},"「問題」に戻る"))}
+  const R=run.q[run.i],{d,z,i}=B.get(R.k),me=run.i+1,foot=h("div",{}),prog=h("div",{class:"prog",role:"img","aria-label":`${run.q.length}問のうち${me}問目`},run.q.map((x,j)=>h("i",{class:x.pick!=null?(x.ok?"ok":"ng"):j===run.i?"now":""})));
+  const box=quiz(d,z,i,1,{run:R,done:ok=>{setRun(run);prog.children[run.i].className=ok?"ok":"ng";foot.replaceChildren(h("button",{class:"btn",onclick:()=>{run.i++;setRun(run);drill();scrollTo(0,0);const t=$.querySelector(".qq,h1");t&&(t.tabIndex=-1,t.focus({preventScroll:true}))}},me<run.q.length?"次の問題へ":"結果を見る"),h("div",{class:"from"},h("div",{class:"lab"},"この問題の論文"),h("a",{class:"ttl",href:"#/p/"+d.id},d.title_ja),h("div",{class:"meta"},meta(d))))}});setRun(run);
+  show(bar,prog,h("div",{class:"lab"},`${me} / ${run.q.length}問目`),h("div",{class:"tags"},d.areas.map(a=>h("span",{class:"tag",style:ac(a)},a))),box,foot)}
+
+// 共有と書き出し。リンクのほかは端末の中だけで作り、スマホでは共有の画面、PCではダウンロードになる
+async function give(f){if(navigator.maxTouchPoints>1&&navigator.canShare&&navigator.canShare({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==="AbortError")return}
+  const u=URL.createObjectURL(f);h("a",{href:u,download:f.name}).click();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast("保存しました")}
+function share(d){const p=d.p,url=location.origin+location.pathname+"#/p/"+d.id;
+  const make=(t,s,f)=>{const b=h("button",{class:"ex",onclick:async()=>{b.disabled=true;try{await give(await f(p))}catch(e){toast("作れませんでした")}finally{b.disabled=false}}},h("b",{},t),h("small",{},s));return b};
+  return h("details",{class:"out"},h("summary",{},"共有・書き出し"),
+    h("button",{class:"ex",onclick:async()=>{if(navigator.maxTouchPoints>1&&navigator.share)try{return await navigator.share({title:p.title_ja,url})}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(p.title_ja+"\n"+url);toast("リンクをコピーしました")}catch{toast("コピーできませんでした")}}},h("b",{},"リンクを送る"),h("small",{},"受け取った人は、この解説をそのまま読めます")),
+    make("A4の1枚まとめ","印刷して配れるPDF",X.pdf),make("スライド","PowerPoint形式。文字は後から直せます",X.pptx),
+    h("p",{class:"sub"},"原文の図は入りません。スライドには、図を貼る場所と原文のページ番号が入ります。"))}
 function paper(d){const p=d.p,bk=h("a",{class:"link",href:"#/",onclick:e=>{if(history.length>1){e.preventDefault();history.back()}}},"戻る");
   if(!p)return show(bk,h("a",{class:"btn first",href:`#/pdf/${d.id}/1`},"原文を読む"),h("h1",{},d.name),h("p",{class:"sub"},"解説はまだありません。このPDFをClaudeに送ると、解説と分類が付きます。"),rdBtn(d,1),h("button",{class:"btn ghost",onclick:()=>del(d)},"端末から削除"));
   const can=have.has(d.sha)||p.pdf;const nw=p.sections.some(x=>x.part),of=k=>p.sections.filter(x=>x.part===k),rel=(p.related||[]).map(x=>[docs.find(y=>y.id===x.id),x.t]).filter(x=>x[0]);
   const mkd=h("p",{class:"mkd",hidden:true}),me=gen;I.pagesOf(d.sha).then(a=>{if(me===gen&&a.length){mkd.append(h("span",{class:"sub"},"マーカーを引いたページ"),...pg(d,a));mkd.hidden=false}}).catch(()=>{});
-  show(h("div",{class:"top"},bk,rdBtn(d)),can?h("a",{class:"btn first",href:`#/pdf/${d.id}/1`},"原文を読む"):h("a",{class:"btn first",href:"#/import"},"原文のPDFを取り込む"),mkd,h("h1",{},p.title_ja),h("p",{class:"en",lang:"en"},p.title),h("p",{class:"meta"},p.authors,h("br"),meta(d)),tags(d),
+  show(h("div",{class:"top"},bk,rdBtn(d)),can?h("a",{class:"btn first",href:`#/pdf/${d.id}/1`},"原文を読む"):h("a",{class:"btn first",href:"#/import"},"原文のPDFを取り込む"),mkd,h("h1",{},p.title_ja),h("p",{class:"en",lang:"en"},p.title),h("p",{class:"meta"},p.authors,h("br"),meta(d)),tags(d),share(d),
     nw?[h("div",{class:"one"},h("b",{},"Short summary"),h("p",{},p.points[0].t)),h("div",{class:"body"},of("glance").map(x=>sect(d,x,"h2"))),h("p",{class:"gap"})]:h("ol",{class:"points"},p.points.map(x=>h("li",{},x.t,pg(d,x.p)))),
     h("div",{class:"body"},nw?["read","note","after"].map(k=>of(k).length?[PART[k]&&h("h2",{class:"part"},PART[k]),of(k).map(x=>sect(d,x,k==="after"?"h2":"h3"))]:""):p.sections.map(x=>sect(d,x,"h2"))),
     rel.length?[h("h2",{},"関連する論文"),h("ul",{class:"list rel"},rel.map(([r,t])=>h("li",{},h("a",{class:"ttl",href:"#/p/"+r.id},r.p.title_ja),h("div",{class:"meta"},meta(r)),tags(r),h("p",{class:"gist"},t))))]:"",
@@ -197,10 +247,10 @@ async function imports(){const me=gen,log=h("div",{"aria-live":"polite"}),inp=h(
   show(h("h1",{},"取り込み"),drop,log,h("p",{class:"sub"},"PDFはこの端末の中だけに保存され、外部へ送られません。このリンクを知っている他の人にも見えません。"),info,need);stat()}
 
 async function marks(){const me=gen;let ink={};const reload=async()=>{ink=await I.all().catch(()=>({}))};await reload();if(me!==gen)return;
-  const msg=h("p",{role:"status"}),data=()=>JSON.stringify({app:RD,marks:reads(),ink});
+  const msg=h("p",{role:"status"}),data=()=>JSON.stringify({app:RD,marks:reads(),ink,quiz:Q.all()});
   const say=(t,ng)=>{msg.className=ng?"err":"done";msg.textContent=t};
-  const load=async t=>{try{const[a,b]=mergeReads(t),[m,x]=await I.merge(JSON.parse(t.trim()).ink);await reload();Y.touch();cnt.textContent=count();box.hidden=true;ta.value="";say(a||b||m||x?`読み込みました。${[a&&`${a}本が「読んだ」`,b&&`${b}本が「未読」`].filter(Boolean).join("、")}${a||b?"に変わりました。":""}${m?`マーカーが${m}か所増えました。`:""}${x?`マーカーを${x}か所消しました。`:""}`:"読み込みました。この端末の印とマーカーは、すでに同じか新しいので変わりません。")}catch(e){say(e.name==="QuotaExceededError"?"端末に保存できませんでした。":e.message,1)}};
-  const count=()=>{const[n,p]=I.count(ink);return`この端末で「読んだ」は${docs.filter(isRead).length}本、マーカーは${p}本の論文に${n}か所です。`},cnt=h("p",{class:"sub"},count());
+  const load=async t=>{try{const[a,b]=mergeReads(t),[m,x]=await I.merge(JSON.parse(t.trim()).ink),z=Q.merge(JSON.parse(t.trim()).quiz);badge();await reload();Y.touch();cnt.textContent=count();box.hidden=true;ta.value="";say(a||b||m||x||z?`読み込みました。${[a&&`${a}本が「読んだ」`,b&&`${b}本が「未読」`].filter(Boolean).join("、")}${a||b?"に変わりました。":""}${m?`マーカーが${m}か所増えました。`:""}${x?`マーカーを${x}か所消しました。`:""}${z?`問題の結果が${z}問ぶん新しくなりました。`:""}`:"読み込みました。この端末の記録は、すでに同じか新しいので変わりません。")}catch(e){say(e.name==="QuotaExceededError"?"端末に保存できませんでした。":e.message,1)}};
+  const count=()=>{const[n,p]=I.count(ink);return`この端末で「読んだ」は${docs.filter(isRead).length}本、マーカーは${p}本の論文に${n}か所、解いた問題は${Object.keys(Q.all()).length}問です。`},cnt=h("p",{class:"sub"},count());
   const ta=h("textarea",{rows:4,"aria-label":"コピーした印を貼り付ける",placeholder:"ここに貼り付ける",autocapitalize:"off",spellcheck:"false"}),box=h("div",{hidden:true},ta,h("button",{class:"btn",onclick:()=>load(ta.value)},"読み込む"));
   const inp=h("input",{type:"file",accept:".json,application/json",hidden:true,onchange:async()=>{const f=inp.files[0];inp.value="";if(f)load(f.size>5e7?"":await f.text())}});
   const copy=async()=>{try{await navigator.clipboard.writeText(data());say("コピーしました。もう一方の端末でこの画面を開き、「貼り付けて読み込む」を押してください。")}catch{say("コピーできませんでした。「ファイルに保存する」を使ってください。",1)}};
@@ -211,10 +261,10 @@ async function marks(){const me=gen;let ink={};const reload=async()=>{ink=await 
   // 自動の連動
   const auto=h("section",{"aria-label":"自動で連動"}),draw=()=>{const s=Y.status();if(!Y.linked()){
       const k=h("input",{type:"password",class:"key","aria-label":"GitHubの鍵",placeholder:"github_pat_…",autocomplete:"off",autocapitalize:"off",spellcheck:"false"}),er=h("p",{role:"alert",class:"err"}),b=h("button",{class:"btn",onclick:async()=>{b.disabled=true;b.textContent="つないでいます";er.textContent="";try{await Y.connect(k.value);if(me!==gen)return;draw();await reload();cnt.textContent=count();toast("つながりました")}catch(e){er.textContent=e.message;b.disabled=false;b.textContent="つなぐ"}}},"つなぐ");
-      auto.replaceChildren(h("h2",{class:"part"},"自動で連動"),h("p",{},"読んだ印とマーカーが、端末の間で自動でそろいます。アプリの持ち主だけが使えます。原文のPDFは送りません。"),h("p",{},"持ち主の鍵を、端末ごとに最初の1回だけ貼り付けてください。"),k,b,er,
+      auto.replaceChildren(h("h2",{class:"part"},"自動で連動"),h("p",{},"読んだ印、マーカー、問題の結果が、端末の間で自動でそろいます。アプリの持ち主だけが使えます。原文のPDFは送りません。"),h("p",{},"持ち主の鍵を、端末ごとに最初の1回だけ貼り付けてください。"),k,b,er,
         h("details",{class:"sub"},h("summary",{},"鍵の作り方"),h("ol",{},h("li",{},h("a",{href:Y.NEWKEY,target:"_blank",rel:"noopener noreferrer"},"GitHubの鍵を作る画面"),"を開き、アプリの持ち主のアカウントでサインインする。名前、期限、権限は入力済み。"),h("li",{},"「Confirm access」と出たら「Verify via email」を押し、届いたメールの確認コードを入れる。"),h("li",{},"Repository accessで「Only select repositories」を選ぶ。"),h("li",{},`「Select repositories」を押し、${Y.REPO} だけを選ぶ。`),h("li",{},"Permissionsに「Contents」があり、「Read and write」になっているのを見る。"),h("li",{},"一番下の「Generate token」を押す。確認が出たら、もう一度押す。"),h("li",{},"「github_pat_」で始まる鍵をコピーし、上の欄に貼り付けて「つなぐ」を押す。鍵は一度しか表示されない。人に見せない。"))));return}
     auto.replaceChildren(h("h2",{class:"part"},"自動で連動"),h("p",{class:s.err?"err":"done",role:"status"},s.err||(s.at?`連動しています（最後にそろえた時刻：${new Date(s.at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}）`:"そろえています")),
-      h("p",{class:"sub"},"アプリを開いたとき、印やマーカーを付けたとき、開いている間は1分ごとにそろえます。"),h("button",{class:"btn ghost",disabled:s.busy,onclick:()=>Y.sync()},s.busy?"そろえています":"今すぐそろえる"),h("button",{class:"link",onclick:()=>{if(confirm("この端末の連動をやめますか？印とマーカーは、この端末に残ります。")){Y.disconnect();draw()}}},"この端末の連動をやめる"))};
+      h("p",{class:"sub"},"アプリを開いたとき、印やマーカーを付けたとき、問題を解いたとき、開いている間は1分ごとにそろえます。"),h("button",{class:"btn ghost",disabled:s.busy,onclick:()=>Y.sync()},s.busy?"そろえています":"今すぐそろえる"),h("button",{class:"link",onclick:()=>{if(confirm("この端末の連動をやめますか？記録は、この端末に残ります。")){Y.disconnect();draw()}}},"この端末の連動をやめる"))};
   draw();onSync=async()=>{if(!Y.linked())return;draw();if(!Y.status().busy){await reload();if(me===gen)cnt.textContent=count()}};
   show(h("a",{class:"link",href:"#/"},"戻る"),h("h1",{},"端末の連動"),cnt,auto,h("h2",{class:"part"},"手動で移す"),h("p",{class:"sub"},"自動の連動を使っていれば、必要ありません。"),msg,
     h("h3",{},"1. 印を付けた端末で"),h("button",{class:"btn",onclick:copy},"印をコピーする"),h("button",{class:"btn ghost",onclick:save},"ファイルに保存する"),
@@ -226,6 +276,8 @@ function about(){show(h("h1",{},"使い方"),h("div",{class:"body"},
   h("h2",{},"ホーム画面に置く"),h("p",{},"iPhoneではSafariで開き、共有ボタンから「ホーム画面に追加」を選びます。原文の取り込みは、追加したアイコンから開いて行ってください。Safariで取り込んだ原文は、ホーム画面のアプリには引き継がれません。"),
   h("h2",{},"論文を増やす"),h("p",{},"PDFをClaudeとのトークに送ると、解説と分類が付いてこのアプリに届きます。保存名は、元のファイル名に関係なく論文のタイトルになります。急ぐときは「取り込み」で先に保存すれば、解説がなくても本文を検索できます。後から解説が届くと、自動で結び付きます。"),
   h("h2",{},"読んだ印を付ける"),h("p",{},"論文の右にある丸を押すと「読んだ」になり、もう一度押すと「未読」に戻ります。一覧の上で、未読だけ、読んだものだけに絞れます。付けると、もちグマが喜びます。スマホ、iPad、PCでそろえるには、一覧の上の「端末の連動」を使います。"),
+  h("h2",{},"問題を解く"),h("p",{},"解説の一番下か、下の「問題」から解けます。「問題」では、領域や「間違えた」問題だけに絞れます。結果は端末に残り、間違えた問題は翌日に出ます。正解すると1週間後、1か月後と間があき、3回続けて正解すると復習は終わります。同じ日に解き直した正解は数えません。"),
+  h("h2",{},"共有・書き出し"),h("p",{},"解説の上にある「共有・書き出し」で、リンクを送る、A4の1枚まとめ（PDF）を作る、PowerPointのスライドを作る、の3つができます。どちらのファイルも、この端末の中で作ります。"),
   h("h2",{},"原文にマーカーを引く"),h("p",{},"原文を開き、Apple Pencilでなぞるとマーカーになります。指はスクロールに使えます。iPhoneやPCでは、上の「マーカー」を押してから指やマウスでなぞります。文字に沿った線は、まっすぐにそろいます。「消す」を選んで線に触れると、その線が消えます。"),h("p",{},"一覧の上の「端末の連動」で、読んだ印といっしょに別の端末でも見られます。その端末にも、同じ論文の原文を取り込んでおいてください。"),
   h("h2",{},"原文の扱い"),h("ul",{},h("li",{},"自由に再配布できる論文は、原文をこのアプリで公開しています。"),h("li",{},"それ以外の論文は、解説だけを公開しています。原文は、持っている人が自分の端末に取り込んだときだけ読めます。")),
   h("h2",{},"オフラインで使う"),h("p",{},"一度開けば、一覧、解説、検索は電波がなくても使えます。原文は、この端末に保存したものを読めます。端末やアプリを消すと保存した原文も消えるため、元のPDFは別の場所にも残してください。"),
