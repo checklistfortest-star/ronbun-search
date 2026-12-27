@@ -11,7 +11,7 @@ export const fname=(p,ext)=>`${p.title_ja.replace(/[\\/:*?"<>|\n]/g,"・").slice
 /* ---- A4 ---- */
 const W=1984,H=2806,MM=W/210,FONT='"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif',INK="#22303a",SUB="#50616a",MAIN="#17734a";
 const NOHEAD=/^[、。，．・：；？！）」』】〉》％%\]),.:;?!ーぁぃぅぇぉっゃゅょァィゥェォッャュョ]/,NOTAIL=/[（「『【〈《\[(]$/;
-export function wrap(c,s,w){const T=s.match(/[A-Za-z0-9.,%<>=≥≤±\/+\-–−~₂²]+|\s+|[\s\S]/g)||[],o=[],fit=t=>c.measureText(t).width<=w;let l=[];const cut=()=>{o.push(l.join("").trimEnd());l=[]};
+export function wrap(c,s,w){const T=s.match(/[A-Za-z0-9.,%<>=≥≤±\/+\-–−~₂²]+(?: (?:mL|mmol|mmHg|kg|mg|μg|L)(?![A-Za-z])[\/A-Za-z0-9]*)?|\s+|[\s\S]/g)||[],o=[],fit=t=>c.measureText(t).width<=w;let l=[];const cut=()=>{o.push(l.join("").trimEnd());l=[]};
   for(let x of T){if(fit(l.join("")+x)){l.push(x);continue}if(/^\s+$/.test(x)){cut();continue}
     // 行の頭に句読点や閉じかっこ、行の終わりに開きかっこを置かない
     const y=[x];while(l.length>1&&y.length<8&&(NOHEAD.test(y[0])||NOTAIL.test(l.at(-1))))y.unshift(l.pop());cut();
@@ -41,13 +41,13 @@ export function page(p){// 1枚に収まるまで、背景、方法、細かい�
   let cv=sheet(p,new Set());if(cv)return cv;for(const s of[...cut,...rest]){skip.add(s);if(cv=sheet(p,skip))return cv}
   throw new Error("1枚に収まりませんでした")}
 const cat=a=>{const n=a.reduce((x,b)=>x+b.length,0),o=new Uint8Array(n);let i=0;for(const b of a){o.set(b,i);i+=b.length}return o};
-export async function pdf(p,cv=page(p)){const jpg=new Uint8Array(await(await new Promise((ok,ng)=>cv.toBlob(b=>b?ok(b):ng(new Error("画像を作れませんでした")),"image/jpeg",.9))).arrayBuffer());
-  const hex="FEFF"+[...p.title_ja].map(x=>[...Array(x.length)].map((_,i)=>x.charCodeAt(i).toString(16).padStart(4,"0")).join("")).join(""),draw="q 595.28 0 0 841.89 0 0 cm /I Do Q";
-  const O=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>",`<</Length ${draw.length}>>stream\n${draw}\nendstream`,[`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`,jpg,"\nendstream"],`<</Title<${hex}>>>`];
+export async function pdf(p,cv=page(p),tail=""){const jpg=new Uint8Array(await(await new Promise((ok,ng)=>cv.toBlob(b=>b?ok(b):ng(new Error("画像を作れませんでした")),"image/jpeg",.9))).arrayBuffer());
+  const hex="FEFF"+[...p.title_ja].map(x=>[...Array(x.length)].map((_,i)=>x.charCodeAt(i).toString(16).padStart(4,"0")).join("")).join(""),[PW,PH]=cv.width>cv.height?[841.89,595.28]:[595.28,841.89],draw=`q ${PW} 0 0 ${PH} 0 0 cm /I Do Q`;
+  const O=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>",`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>`,`<</Length ${draw.length}>>stream\n${draw}\nendstream`,[`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`,jpg,"\nendstream"],`<</Title<${hex}>>>`];
   const B=[enc.encode("%PDF-1.4\n")],at=[];let n=B[0].length;const put=x=>{const b=typeof x==="string"?enc.encode(x):x;B.push(b);n+=b.length};
   O.forEach((o,i)=>{at.push(n);put(`${i+1} 0 obj\n`);[o].flat().forEach(put);put("\nendobj\n")});const x=n;
   put(`xref\n0 ${O.length+1}\n0000000000 65535 f \n${at.map(a=>String(a).padStart(10,"0")+" 00000 n \n").join("")}trailer\n<</Size ${O.length+1}/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF`);
-  return new File([cat(B)],fname(p,"pdf"),{type:"application/pdf"})}
+  return new File([cat(B)],fname(p,"pdf").replace(/\.pdf$/,tail+".pdf"),{type:"application/pdf"})}
 
 /* ---- PowerPoint ---- */
 const CRC=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=CRC[(c^x)&255]^c>>>8;return~c>>>0};

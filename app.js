@@ -5,7 +5,7 @@ import*as I from"./ink.js";
 import*as Y from"./sync.js";
 import*as K from"./chara.js";
 import*as Q from"./quiz.js";
-import*as X from"./export.js";
+import*as X from"./export.js";import{sheet}from"./sheet.js";
 const $=document.getElementById("app"),nav=document.getElementById("nav"),toastEl=document.getElementById("toast");
 // 画面の文字はすべてtextContentで入れる（論文由来の文字をHTMLとして解釈させない）
 function h(t,a,...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(n==="class")e.className=v;else e.setAttribute(n,v===true?"":v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false));return e}
@@ -75,7 +75,7 @@ function route(){const to=location.hash||"#/";if(cur)scroll[cur]=scrollY;const b
   const[,a,id,pg]=to.split("/"),tab=a==="search"?1:a==="quiz"?2:a==="import"?3:a==="about"?4:0;badge();
   [...nav.children].forEach((n,i)=>i===tab?n.setAttribute("aria-current","page"):n.removeAttribute("aria-current"));
   const d=id&&docs.find(x=>x.id===decodeURIComponent(id));
-  if(a==="p")d?paper(d):missing();else if(a==="t")topic(TP().find(x=>x.id===id));else if(a==="out")d?outView(d,pg==="a4"):missing();else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="quiz")id==="go"?drill():quizHome();else if(a==="import")imports();else if(a==="about")about();else if(a==="marks")marks();else list();
+  if(a==="p")d?paper(d):missing();else if(a==="t")topic(TP().find(x=>x.id===id));else if(a==="out")d?outView(d,pg):missing();else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="quiz")id==="go"?drill():quizHome();else if(a==="import")imports();else if(a==="about")about();else if(a==="marks")marks();else list();
   if(a!=="pdf")scrollTo(0,(a==="out"||a==="p"&&!/^#\/(pdf|out)/.test(back))?0:(scroll[to]||0))}
 const show=(...k)=>$.replaceChildren(...k.flat(9).filter(Boolean));
 const missing=()=>show(h("p",{class:"empty"},"この論文は見つかりませんでした。"),h("a",{class:"btn",href:"#/"},"論文の一覧へ"));
@@ -215,7 +215,7 @@ async function give(f){if(navigator.maxTouchPoints>1&&navigator.canShare&&naviga
 function share(d){const p=d.p,url=location.origin+location.pathname+"#/p/"+d.id;
   return h("details",{class:"out"},h("summary",{},"共有・書き出し"),
     h("button",{class:"ex",onclick:async()=>{if(navigator.maxTouchPoints>1&&navigator.share)try{return await navigator.share({title:p.title_ja,url})}catch(e){if(e.name==="AbortError")return}try{await navigator.clipboard.writeText(p.title_ja+"\n"+url);toast("リンクをコピーしました")}catch{toast("コピーできませんでした")}}},h("b",{},"リンクを送る"),h("small",{},"受け取った人は、この解説をそのまま読めます")),
-    h("a",{class:"ex",href:`#/out/${d.id}/a4`},h("b",{},"A4の1枚まとめ"),h("small",{},"中身を見てから、PDFで共有・印刷")),h("a",{class:"ex",href:`#/out/${d.id}/slide`},h("b",{},"スライド"),h("small",{},"中身を見てから、PowerPoint形式で共有")),
+    p.sheet&&h("a",{class:"ex",href:`#/out/${d.id}/yoko`},h("b",{},"横向きの1枚"),h("small",{},"図と要点。中身を見てから、PDFで共有・印刷")),h("a",{class:"ex",href:`#/out/${d.id}/a4`},h("b",{},"A4の1枚まとめ"),h("small",{},p.sheet?"縦。中身を見てから、PDFで共有・印刷":"中身を見てから、PDFで共有・印刷")),h("a",{class:"ex",href:`#/out/${d.id}/slide`},h("b",{},"スライド"),h("small",{},"中身を見てから、PowerPoint形式で共有")),
     h("p",{class:"sub"},"原文の図は入りません。スライドには、図を貼る場所と原文のページ番号が入ります。"))}
 // 話題ごとのまとめ：複数の論文を読み比べた文章。根拠は、論文名を押すと解説、ページを押すと原文
 const TP=()=>DATA.topics||[];
@@ -231,11 +231,11 @@ function topic(t){if(!t)return missing();const D=i=>docs.find(d=>d.id===i),nm=i=
     h("p",{class:"sub"},`このまとめは、アプリに入っている論文だけをもとにAIが作成しました（${t.added}）。診療に使う前に原文を確認してください。`))}
 const topics=L=>L.length>0&&h("section",{class:"tps"},h("h2",{},"話題のまとめ"),L.map(t=>h("a",{class:"tp",style:ac(t.area),href:"#/t/"+t.id},h("b",{},t.title),h("small",{},`${t.src.length}本を読み比べ`))));
 // 共有の前の下見。見えているものから、そのままファイルを作る
-async function outView(d,a4){const p=d.p,me=gen;if(!p)return missing();
-  const back=h("button",{onclick:()=>history.length>1?history.back():location.hash="#/p/"+d.id},"戻る"),no=h("span",{class:"grow"}),go=h("button",{class:"go",disabled:true},navigator.maxTouchPoints>1?"共有・保存":"保存"),box=h("div",{class:a4?"pv a4":"pv"},h("p",{class:"empty"},"作っています…"));
+async function outView(d,kind){const p=d.p,me=gen,yoko=kind==="yoko",a4=kind==="a4"||yoko;if(!p||yoko&&!p.sheet)return missing();
+  const back=h("button",{onclick:()=>history.length>1?history.back():location.hash="#/p/"+d.id},"戻る"),no=h("span",{class:"grow"}),go=h("button",{class:"go",disabled:true},navigator.maxTouchPoints>1?"共有・保存":"保存"),box=h("div",{class:yoko?"pv a4 yk":a4?"pv a4":"pv"},h("p",{class:"empty"},"作っています…"));
   show(h("div",{class:"pbar"},back,no,go),h("p",{class:"sub pvn"},a4?"押すと拡大します。":"文字は、保存した後にPowerPointで直せます。行の折り返しは、開くソフトの文字の形で少し変わります。"),box);
   await new Promise(r=>setTimeout(r,30));if(me!==gen)return;
-  try{let f;if(a4){const cv=X.page(p);f=await X.pdf(p,cv);if(me!==gen)return;no.textContent="A4 1枚";const b=h("button",{class:"pvb","aria-label":"A4のまとめ。押すと拡大、もう一度で戻す",onclick:e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,on=box.classList.toggle("big"),n=b.getBoundingClientRect();if(on&&e.detail){box.scrollLeft=x*n.width-box.clientWidth/2;scrollBy(0,(y*n.height+n.top)-e.clientY)}}},cv);box.replaceChildren(b)}
+  try{let f;if(a4){const cv=yoko?sheet(p):X.page(p);f=await X.pdf(p,cv,yoko?"（横向き）":"");if(me!==gen)return;no.textContent=yoko?"A4横 1枚":"A4縦 1枚";const b=h("button",{class:"pvb","aria-label":"A4のまとめ。押すと拡大、もう一度で戻す",onclick:e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,on=box.classList.toggle("big"),n=b.getBoundingClientRect();if(on&&e.detail){box.scrollLeft=x*n.width-box.clientWidth/2;scrollBy(0,(y*n.height+n.top)-e.clientY)}}},cv);box.replaceChildren(b)}
     else{const S=X.slides(p);f=X.pptx(p,S);no.textContent=`全${S.length}枚`;box.replaceChildren();for(const[i,x]of S.entries()){box.append(h("figure",{},X.view(x),h("figcaption",{},`${i+1} / ${S.length}`)));if(i%4===3){await new Promise(r=>setTimeout(r));if(me!==gen)return}}[...box.querySelectorAll("canvas")].forEach((c,i)=>{c.setAttribute("role","img");c.setAttribute("aria-label",`スライド ${i+1}枚目`)})}
     go.disabled=false;go.onclick=async()=>{go.disabled=true;try{await give(f)}finally{go.disabled=false}}}
   catch(e){if(me===gen)box.replaceChildren(h("p",{class:"empty"},"作れませんでした。"))}}
