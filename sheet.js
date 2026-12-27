@@ -25,8 +25,9 @@ export function sheet(p){const S=p.sheet,cv=document.createElement("canvas");cv.
   fill(0,0,W,HEAD-4,"#374151");fill(0,HEAD-4,W,4,"#D1D5DB");
   // 見出し
   const src=[[p.authors,`${p.journal} ${p.year}`].filter(Boolean).join(", ")],long=`${p.title} — ${src[0]}`,subs=wid(long,18)<W-100?[long]:[p.title,...src];
-  let tn=36;while(tn>24&&S.title.some(t=>wid(t,tn,1)>W-90))tn--;
-  const subH=subs.reduce((a,s)=>a+text(s,50,0,W-100,18,{lh:1.4},false),0),tH=S.title.length*tn*1.32;let y=(HEAD-4-tH-subH-7)/2;
+  const subH=subs.reduce((a,s)=>a+text(s,50,0,W-100,18,{lh:1.4},false),0);
+  let tn=36;while(tn>24&&(S.title.some(t=>wid(t,tn,1)>W-90)||S.title.length*tn*1.32+subH+11>HEAD))tn--;
+  const tH=S.title.length*tn*1.32;let y=(HEAD-4-tH-subH-7)/2;
   for(const t of S.title){text(t,20,y,W-40,tn,{b:1,c:"#fff",lh:1.32,mid:1});y+=tn*1.32}y+=7;for(const s of subs)y+=text(s,50,y,W-100,18,{c:"#E5E7EB",lh:1.4,mid:1});
   for(const[x,w,t]of[[0,X1,"SETTING"],[X1+3,X2-X1-3,"KEY RESULTS"]]){fill(x,top,w,BAR,DARK);one(t,x+24,top+BAR/2+1,22,{b:1,c:"#fff"})}
   // 左
