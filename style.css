@@ -183,3 +183,20 @@ a.ex{text-decoration:none;color:inherit}.pbar .go{padding:0 14px;font-weight:700
 .gl{margin:0 0 8px}.gl b{color:var(--main);font-size:17px}.gl small{color:var(--sub);font-size:14px}.gl p{margin:0;line-height:1.55}
 .cks{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:4px 0 12px}.sk{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}.sk[hidden]{display:none}.sk input{flex:none;width:22px;height:22px;accent-color:var(--main)}.sk:last-child{border:0}
 .snd input[type=search]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:24px;background:var(--card);padding:0 18px;font-size:16px}
+
+/* 解説の目次。上に固定する */
+.toc{position:sticky;top:0;z-index:2;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 4px;padding:max(8px,env(safe-area-inset-top)) 16px 8px;background:var(--bg)}.toc::-webkit-scrollbar{display:none}
+.toc .chip{flex:none;font-size:15px;padding:6px 10px;border-color:var(--line)}.toc .chip[aria-current]{background:var(--honey);border-color:var(--honeyl);color:var(--honeyt);font-weight:700}
+.body h2:focus,.body h3:focus,h2:focus{outline:none}
+/* 次に読む1本、直した解説、進み具合 */
+.nxt{background:var(--card);border-radius:20px;box-shadow:0 2px 10px #1c4a3a14;padding:14px 18px 8px;margin:0 0 18px}.nxt .lab{margin-top:0}.nxt .btn{margin-top:12px}
+.fx{background:var(--honey);border-radius:20px;padding:14px 18px 6px;margin:0 0 26px}.fx h2{margin:0 0 8px;font-size:18px}.fx ul{list-style:none;margin:0;padding:0}.fx li+li{margin-top:10px}.fx a{font-weight:700;color:var(--ink);line-height:1.5}.fx p{margin:2px 0 0;font-size:15px;line-height:1.6}
+.fxd{margin-top:10px;font-size:15px}.fxd ul{margin:0 0 8px;padding-left:1.4em}
+.sum{background:var(--card);border-radius:20px;box-shadow:0 2px 10px #1c4a3a14;padding:14px 18px 4px;margin:10px 0 18px}.big{margin:0 0 6px;font-size:17px}.big b{font-size:32px;line-height:1.2;color:var(--main);font-variant-numeric:tabular-nums}
+.sum .bt,.pgs .bt{display:block;height:12px;border:0;border-radius:6px;background:var(--soft);overflow:hidden;margin:6px 0 8px}.sum .bt i,.pgs .bt i{height:12px;border-radius:6px;background:var(--c,var(--main))}
+.pgs .bk{display:flex;justify-content:space-between;gap:8px}.pgs small{font-weight:400;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}.pgs .sub{margin:0}.two{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.today .fold{margin:0}.today .fold summary{font-size:14px}.oth{width:100%;justify-content:center}
+.may{margin:4px 0 12px}.may .chip{background:var(--honey);border-color:var(--honeyl);font-weight:600}.part-n{margin:4px 0 14px}.miss{margin:6px 0 0;font-size:14px;color:var(--sub)}.fn{overflow-wrap:anywhere}
+.how{background:var(--card);border-radius:16px;margin:0 0 8px;padding:0 16px}.how summary{min-height:52px;padding:12px 0;font-weight:600;cursor:pointer}.how[open]{padding-bottom:4px}.quick .ex small{color:var(--sub)}
+.fold.snd>input{margin:4px 0 12px}
+@media(prefers-color-scheme:dark){.nxt,.sum{box-shadow:0 0 0 1px var(--line)}}

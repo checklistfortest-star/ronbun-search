@@ -1,3 +1,5 @@
+// 図の数字は、解説の文に書いた桁のまま出す（6.0を6にしない）
+export const lit=x=>{const n=x.t.match(/\d+(?:,\d{3})*(?:\.\d+)?/g)||[];return x.v.map(v=>n.find(t=>+t.replace(/,/g,"")===v)||String(v))};
 // 解説の書き出し：A4で1枚のPDFと、PowerPointのスライド。通信せず、端末の中だけで作る。
 // 原文の図や本文は入れない。入れるのは、このアプリの解説（自分の言葉で書いたもの）と書誌だけ。
 const enc=new TextEncoder(),NOTE="AIが作成した解説です。診療に使う前に原文を確認してください。";
@@ -28,7 +30,7 @@ function sheet(p,skip){const cv=document.createElement("canvas");cv.width=W;cv.h
     const hd=s=>{y+=pt(7*k);text(s,M,CW,11.5,{b:1,c:MAIN});if(draw){c.fillStyle="#cde0d8";c.fillRect(M,y,CW,pt(.8))}y+=pt(4*k)};
     let last="";for(const s of S){const h=s.part==="note"&&s.h==="注意点"?"注意点":s.h;if(!lines(s).length&&!s.bars)continue;if(h!==last||s.bars)hd(h);last=h;
       if(s.bars){const a=s.axis,kw=CW*.27,bx=M+kw,bw=CW*.5;f(8);if(draw){[["a",MAIN],["b","#9fb0b8"]].reduce((x,[g,col])=>{c.fillStyle=col;c.fillRect(x,y+pt(3*k),pt(8*k),pt(8*k));c.fillStyle=INK;c.fillText(a[g],x+pt(11*k),y+pt(7*k));return x+pt(26*k)+c.measureText(a[g]).width},bx)}y+=pt(15*k);
-        for(const b of s.bars){const yy=y;text(b.k+ref(b),M,kw-pt(8),8.5);const e=y;y=yy;b.v.forEach((v,i)=>{const bh=pt(8*k);if(draw){c.fillStyle=i?"#9fb0b8":MAIN;c.fillRect(bx,y+pt(2*k),Math.max(2,bw*v/a.max),bh);f(8.5,1);c.fillStyle=INK;c.textBaseline="middle";c.fillText(v+a.u,bx+bw*v/a.max+pt(5),y+pt(2*k)+bh/2)}y+=pt(11*k)});y=Math.max(y,e)+pt(4*k)}continue}
+        for(const b of s.bars){const yy=y;text(b.k+ref(b),M,kw-pt(8),8.5);const e=y;y=yy;b.v.forEach((v,i)=>{const bh=pt(8*k);if(draw){c.fillStyle=i?"#9fb0b8":MAIN;c.fillRect(bx,y+pt(2*k),Math.max(2,bw*v/a.max),bh);f(8.5,1);c.fillStyle=INK;c.textBaseline="middle";c.fillText(lit(b)[i]+a.u,bx+bw*v/a.max+pt(5),y+pt(2*k)+bh/2)}y+=pt(11*k)});y=Math.max(y,e)+pt(4*k)}continue}
       for(const x of lines(s)){if(x.k&&s.part!=="note"){const kw=CW*.2,yy=y;text(x.k,M,kw-pt(8),9.5,{b:1});const e=y;y=yy;text(x.t,M+kw,CW-kw,9.5);y=Math.max(y,e)+pt(2*k)}
         else{if(draw){f(9.5);c.fillStyle=MAIN;c.textBaseline="middle";c.fillText("•",M,y+pt(9.5*k)*.78)}text((x.k?x.k+"：":"")+x.t,M+pt(11*k),CW-pt(11*k),9.5);y+=pt(1.5*k)}}}
     return y};
@@ -72,7 +74,7 @@ export function slides(p){const O=[],cont=(h,i,n)=>n>1?`${h}（${i+1}/${n}）`:h
   for(const s of p.sections){const h=s.part==="note"&&s.h==="注意点"?"読むときの注意点":s.h;
     if(s.fig)for(const f of s.fig)O.push(title(h)+box(3,L0,1.6,WI,4.1,para(run(`ここに原文 ${f.p}ページの図を貼る`,{sz:18,c:"tx2"})),{dash:1,an:"ctr"})+box(4,L0,5.9,WI,1,para(run(f.t,{sz:18}),{bef:0})));
     if(s.bars)chunk(s.bars,()=>1,5).forEach((B,i,a)=>{const g=s.axis,bx=L0+3.9,bw=6.6;let id=10,y=2.25,t=title(cont(h,i,a.length))+rect(id++,bx,1.68,.2,.2,"accent1")+box(id++,bx+.3,1.58,3,.4,para(run(g.a,{sz:16}),{bef:0}))+rect(id++,bx+3.5,1.68,.2,.2,"accent2")+box(id++,bx+3.8,1.58,3,.4,para(run(g.b,{sz:16}),{bef:0}));
-      for(const b of B){t+=box(id++,L0,y,3.7,.8,para(run(b.k+ref(b),{sz:18}),{bef:0}),{an:"ctr"});b.v.forEach((v,j)=>{const w=Math.max(.02,bw*v/g.max);t+=rect(id++,bx,y+.06+j*.36,w,.3,j?"accent2":"accent1")+box(id++,bx+w+.1,y+.02+j*.36,1.4,.36,para(run(v+g.u,{sz:16,b:1}),{bef:0}),{an:"ctr"})});y+=.92}O.push(t)});
+      for(const b of B){t+=box(id++,L0,y,3.7,.8,para(run(b.k+ref(b),{sz:18}),{bef:0}),{an:"ctr"});b.v.forEach((v,j)=>{const w=Math.max(.02,bw*v/g.max);t+=rect(id++,bx,y+.06+j*.36,w,.3,j?"accent2":"accent1")+box(id++,bx+w+.1,y+.02+j*.36,1.4,.36,para(run(lit(b)[j]+g.u,{sz:16,b:1}),{bef:0}),{an:"ctr"})});y+=.92}O.push(t)});
     const R=s.part==="note"?[]:rows(s).map(r=>({k:r.k,t:r.t+ref(r)}));
     if(R.length)chunk(R,r=>Math.max(Math.ceil(len(r.t)/35),Math.ceil(len(r.k)/10))+.6,12).forEach((c,i,a)=>O.push(title(cont(h,i,a.length))+table(3,c)));
     const L=s.part==="note"?lines(s):lines({items:s.items});if(L.length)bullets(h,L)}
