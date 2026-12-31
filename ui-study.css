@@ -1,0 +1,26 @@
+/* 学習アプリ（試験勉強・論文ファイル）の共通部品。原本は ~/ui-kit/kit/ui-study.css。写しは直接編集しない */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:0 0 14px;padding:10px 18px;border:1px solid var(--main);border-radius:var(--rf);background:var(--main);color:var(--on);font-size:var(--f4);font-weight:600;line-height:1.5;text-align:center;text-decoration:none}
+.btn:not(.ghost){box-shadow:0 4px 0 color-mix(in srgb,var(--main) 70%,#000)}
+.btn.ghost{margin-bottom:10px;border-color:var(--field);background:var(--card);color:var(--main);font-size:var(--f3)}
+.btn.danger{color:var(--ng);border-color:var(--ng)}
+.btn:disabled{border-color:var(--line);background:var(--line);color:var(--sub);box-shadow:none;cursor:default}
+@media(prefers-reduced-motion:no-preference){.btn:not(.ghost):not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--main) 70%,#000)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:var(--tap);padding:6px 14px;border:1px solid transparent;border-radius:var(--rf);background:var(--card)}
+.chip small{margin-left:5px;color:var(--sub);font-size:var(--f1);font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}.chip[aria-pressed=true] small{color:inherit}
+.chip:disabled{opacity:.6;border:1px dashed var(--field);cursor:default}
+.link{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 4px;border:0;background:none;color:var(--main);text-decoration:underline;text-underline-offset:3px}
+/* 押すと次の画面へ進む行 */
+.ui-go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;margin:0 0 12px;padding:12px 18px;border:0;border-radius:var(--r3);background:var(--card);box-shadow:var(--sh);color:var(--ink);font-weight:600;line-height:1.6;text-align:left;text-decoration:none}
+.ui-go::after{content:"›";flex:none;color:var(--main);font-size:var(--f6);line-height:1}a.ui-go::after{content:"↗";font-size:var(--f4)}
+.ui-go .sub{display:block;margin-top:2px;font-weight:400}
+.ui-card{background:var(--card);border-radius:var(--r3);box-shadow:var(--sh)}
+/* 下のメニュー。絵と文字の両方を必ず付ける */
+#nav{position:fixed;inset:auto 0 0;z-index:3;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);border-radius:22px 22px 0 0;background:var(--card);box-shadow:0 -2px 14px #0f2f2a1f}
+#nav :is(a,button){position:relative;flex:1;max-width:180px;min-height:60px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;color:var(--sub);font-size:var(--f1);line-height:1.4;text-decoration:none}
+#nav svg{box-sizing:content-box;width:22px;height:22px;padding:3px 14px;border-radius:var(--r2);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav [aria-current]{color:var(--main);font-weight:700}#nav [aria-current] svg{background:var(--pick,var(--soft));color:var(--pickt,var(--main))}
+@media(prefers-color-scheme:dark){#nav{box-shadow:0 0 0 1px var(--line)}}
+/* 消す操作は、ghostを付け忘れても白地に赤にする */
+.btn.danger{background:var(--card);box-shadow:none}

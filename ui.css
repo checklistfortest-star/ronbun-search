@@ -1,0 +1,36 @@
+/* 共通の土台。原本は ~/ui-kit/kit/ui.css。各アプリの写しは直接編集しない（決まりは ~/ui-kit/RULES.md）
+   アプリ側の style.css が、色（--bg --card --ink --sub --line --main --on --soft --ng）を決める */
+:root{
+--f1:13px;--f2:14px;--f3:16px;--f4:17px;--f5:20px;--f6:24px;--f7:32px;
+--r1:8px;--r2:14px;--r3:20px;--rf:999px;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;
+--tap:44px;
+--sh:0 2px 10px #0f2f2a14;
+--field:color-mix(in srgb,var(--sub) 80%,var(--card));
+--ease:cubic-bezier(.2,.8,.2,1);--t1:.12s;--t2:.22s}
+@media(prefers-color-scheme:dark){:root{--sh:0 0 0 1px var(--line)}}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+
+/* お知らせ。UI.toast() が出す */
+.ui-toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9;width:fit-content;max-width:min(560px,calc(100% - 32px));margin:auto;padding:12px 18px;border-radius:var(--r2);background:var(--ink);color:var(--bg);font-size:var(--f3);line-height:1.5;opacity:0;pointer-events:none}
+.ui-toast.on{opacity:1}
+/* 確認の窓。UI.ask() と UI.tell() が出す */
+.ui-dlg{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 48px);overflow:auto;padding:22px 20px 18px;border:0;border-radius:var(--r3);background:var(--card);color:var(--ink);box-shadow:0 12px 40px #0006}
+.ui-dlg::backdrop{background:#0008}
+.ui-dlg h2{margin:0 0 8px;font-size:var(--f5);line-height:1.45}.ui-dlg p{margin:0 0 10px;white-space:pre-line}.ui-dlg ul{margin:0 0 10px;padding-left:1.3em}
+.ui-dlg .ui-act{display:grid;gap:10px;margin-top:18px}
+.ui-dlg .ui-act button{display:block;width:100%;min-height:52px;margin:0;padding:10px 16px;border:1px solid var(--field);border-radius:var(--rf);background:var(--card);color:var(--ink);font:inherit;font-weight:600;box-shadow:none}
+.ui-dlg .ui-act .yes{background:var(--main);border-color:var(--main);color:var(--on,#fff)}
+.ui-dlg .ui-act .yes.ng{background:var(--ng);border-color:var(--ng);color:var(--card)}
+
+/* 押したときの反応。動きを減らす設定の人には、濃さだけで伝える */
+button:not(:disabled):active,a.btn:active,summary:active{opacity:.75}
+@media(prefers-reduced-motion:no-preference){
+button,a.btn{transition:transform var(--t1) var(--ease),background-color var(--t2),border-color var(--t2),box-shadow var(--t1)}
+button:not(:disabled):active,a.btn:active{opacity:1;transform:scale(.97)}
+.ui-toast{transform:translateY(12px);transition:opacity var(--t2),transform var(--t2) var(--ease)}.ui-toast.on{transform:none}
+.ui-dlg[open]{animation:ui-in var(--t2) var(--ease)}
+@keyframes ui-in{from{opacity:0;transform:translateY(16px) scale(.98)}}}
+number-flow{--number-flow-mask-height:.15em;font-variant-numeric:tabular-nums}
+[data-count]{font-weight:inherit}
+::placeholder{color:var(--sub);opacity:1}

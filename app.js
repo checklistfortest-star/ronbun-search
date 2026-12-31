@@ -7,10 +7,10 @@ import*as K from"./chara.js";
 import*as Q from"./quiz.js";
 import*as X from"./export.js";import{sheet}from"./sheet.js";
 import*as T from"./dict.js";
-const $=document.getElementById("app"),nav=document.getElementById("nav"),toastEl=document.getElementById("toast");
+const $=document.getElementById("app"),nav=document.getElementById("nav");
 // 画面の文字はすべてtextContentで入れる（論文由来の文字をHTMLとして解釈させない）
 function h(t,a,...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(n==="class")e.className=v;else e.setAttribute(n,v===true?"":v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false));return e}
-let tm;const toast=s=>{toastEl.textContent=s;toastEl.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>toastEl.classList.remove("on"),3500)};
+const UI=window.UI,toast=UI.toast;// 共通部品（ui.js）
 let DATA={papers:[],synonyms:[]},docs=[],have=new Set(),st={area:"",type:"",read:"",sort:"added"},q="",view=null,scroll={},cur="",gen=0;
 const LS="ronbun-ui";try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||"{}"))}catch{}
 const saveUi=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch{}};
@@ -328,7 +328,7 @@ function compare(a,b){const D=[a,b],W=(d,n)=>d.p.sections.filter(x=>x.part===n),
     row("臨床への活かし方",d=>live(d).map(x=>(x.items||[]).map(y=>c(d,y)))),row("注意点",d=>W(d,"note").map(x=>sect(d,x,"h3")))].flat(9).filter(Boolean),at=t=>B.find(e=>e.tagName==="SECTION"&&e.firstChild.textContent.startsWith(t)),tc=toc([["PICO",at("P ")],["結果",at("結果")],["図と表",at("図と表")],["活かし方",at("臨床")],["注意点",at("注意点")]].filter(x=>x[1]));
   show(bk,h("h1",{},"並べて比べる"),h("div",{class:"cmp hds"},D.map((d,i)=>h("div",{class:"cl c"+i},h("div",{class:"who"},h("i",{},"AB"[i]),h("span",{},nick(d))),h("a",{class:"ttl",href:"#/p/"+d.id},d.p.title_ja),h("div",{class:"meta"},meta(d)),tags(d)))),t&&h("p",{class:"rl"},t),tc,B,
     h("p",{class:"sub"},"対象や評価項目の決め方が違う試験どうしでは、数字の大小だけで優劣は決められません。解説はAIが作成しました。診療に使う前に原文を確認してください。"))}
-async function del(d){if(!confirm("この端末に保存した原文を削除しますか？"))return;try{await S.remove(d.sha);await refresh();toast("削除しました");d.p?route():location.hash="#/"}catch(e){toast("削除できませんでした")}}
+async function del(d){if(!await UI.ask({title:"保存した原文を削除しますか",text:"この端末に保存した原文だけを消します。",yes:"削除する",danger:true}))return;try{await S.remove(d.sha);await refresh();toast("削除しました");d.p?route():location.hash="#/"}catch(e){toast("削除できませんでした")}}
 
 // 原文の英単語を押すと訳を出す。マーカーを使っている間は出さない
 function gloss(pages,off){let n=0;const box=h("section",{class:"gls","aria-label":"単語の訳",hidden:true}),body=h("div",{"aria-live":"polite"}),mark=()=>pages.querySelectorAll(".wd").forEach(x=>x.remove()),close=()=>{n++;box.hidden=true;mark()};
@@ -397,10 +397,10 @@ function progress(){const D=docs.filter(d=>d.p),m=reads(),R=D.filter(isRead),q=Q
   const week=R.filter(d=>new Date(m[d.id])>=wk).length,X=AREAS.map(a=>{const L=D.filter(d=>d.areas.includes(a)),r=L.filter(isRead).length,Z=B.filter(x=>x.r&&x.d.areas.includes(a)),n=Z.reduce((s,x)=>s+x.r.n,0),ok=Z.reduce((s,x)=>s+x.r.r,0);return{a,all:L.length,r,p:L.length?r/L.length:0,n,ok,c:n?Math.round(ok/n*100):0,miss:Z.some(x=>x.r.d||!x.r.ok),left:B.some(x=>!x.r&&x.d.areas.includes(a))}}).filter(x=>x.all).sort((x,y)=>x.p-y.p||y.all-x.all);
   const solve=x=>{st.qa=x.a;st.qs=x.miss?"miss":x.left?"new":"";saveUi();scroll["#/quiz"]=0;location.hash="#/quiz"},unread=x=>{st.area=x.a;st.type="";st.read="未読";saveUi();lim=PAGE;jump=true;location.hash="#/"};
   const weak=X.filter(x=>x.n>=5&&x.c<100).sort((x,y)=>x.c-y.c)[0],bar=(v,c)=>h("span",{class:"bt"},h("i",{class:"a",style:`width:${v}%${c?";"+c:""}`}));
-  show(h("a",{class:"link",href:"#/"},"戻る"),h("h1",{class:"paw"},"進み具合"),h("section",{class:"sum"},h("p",{class:"big"},h("b",{},R.length),` / ${D.length}本を読みました`),bar(R.length/D.length*100),h("p",{class:"sub"},`この7日間で${week}本。問題は${B.length}問のうち${B.filter(x=>x.r).length}問を解きました。`)),
+  show(h("a",{class:"link",href:"#/"},"戻る"),h("h1",{class:"paw"},"進み具合"),h("section",{class:"sum"},h("p",{class:"big"},h("b",{"data-count":"read","data-from":"0"},R.length),` / ${D.length}本を読みました`),bar(R.length/D.length*100),h("p",{class:"sub"},`この7日間で${week}本。問題は${B.length}問のうち${B.filter(x=>x.r).length}問を解きました。`)),
     weak?h("div",{class:"ask top"},h("span",{class:"tea"},art(K.sensei("ask"))),h("div",{class:"bub"},`正答率がいちばん低いのは、${weak.a}（${weak.c}%）です。`,h("button",{class:"link sm",onclick:()=>solve(weak)},"この領域の問題へ"))):"",
     h("h2",{class:"part"},"領域ごと"),h("p",{class:"sub"},"読んだ割合が低い順です。2つの領域に入る論文は、両方で数えます。"),
-    h("ul",{class:"list pgs"},X.map(x=>h("li",{},h("div",{class:"bk"},x.a,h("small",{},`${x.r} / ${x.all}本`)),bar(x.p*100,ac(x.a)),h("p",{class:"sub"},!x.n?"問題はまだ解いていません":x.n<5?`問題の正解 ${x.ok} / ${x.n}回（まだ少ないので、率は出しません）`:`問題の正答率 ${x.c}%（${x.ok} / ${x.n}回）`),h("div",{class:"two"},x.r<x.all?h("button",{class:"link sm","aria-label":`${x.a}の未読を見る`,onclick:()=>unread(x)},"未読を見る"):h("span",{class:"done"},"すべて読みました"),h("button",{class:"link sm","aria-label":`${x.a}の問題を解く`,onclick:()=>solve(x)},x.miss?"間違えた問題を解く":"問題を解く"))))))}
+    h("ul",{class:"list pgs"},X.map(x=>h("li",{},h("div",{class:"bk"},x.a,h("small",{},`${x.r} / ${x.all}本`)),bar(x.p*100,ac(x.a)),h("p",{class:"sub"},!x.n?"問題はまだ解いていません":x.n<5?`問題の正解 ${x.ok} / ${x.n}回（まだ少ないので、率は出しません）`:`問題の正答率 ${x.c}%（${x.ok} / ${x.n}回）`),h("div",{class:"two"},x.r<x.all?h("button",{class:"link sm","aria-label":`${x.a}の未読を見る`,onclick:()=>unread(x)},"未読を見る"):h("span",{class:"done"},"すべて読みました"),h("button",{class:"link sm","aria-label":`${x.a}の問題を解く`,onclick:()=>solve(x)},x.miss?"間違えた問題を解く":"問題を解く"))))));UI.count($)}
 
 // 控え：自動の連動を使っていない端末で、しばらく保存していなければホームで知らせる
 const BK="ronbun-bak",DAY=864e5,bak=()=>{try{return JSON.parse(localStorage.getItem(BK))||{}}catch{return{}}},setBak=o=>{try{localStorage.setItem(BK,JSON.stringify({...bak(),...o}))}catch{}};
@@ -433,7 +433,7 @@ async function marks(){const me=gen;let ink={};const reload=async()=>{ink=await 
       auto.replaceChildren(h("h2",{class:"part"},"自動で連動"),h("p",{},"読んだ印、マーカー、問題の結果が、端末の間で自動でそろいます。アプリの持ち主だけが使えます。原文のPDFは送りません。"),h("p",{},"持ち主の鍵を、端末ごとに最初の1回だけ貼り付けてください。"),k,b,er,
         h("details",{class:"sub"},h("summary",{},"鍵の作り方"),h("ol",{},h("li",{},h("a",{href:Y.NEWKEY,target:"_blank",rel:"noopener noreferrer"},"GitHubの鍵を作る画面"),"を開き、アプリの持ち主のアカウントでサインインする。名前、期限、権限は入力済み。"),h("li",{},"「Confirm access」と出たら「Verify via email」を押し、届いたメールの確認コードを入れる。"),h("li",{},"Repository accessで「Only select repositories」を選ぶ。"),h("li",{},`「Select repositories」を押し、${Y.REPO} だけを選ぶ。`),h("li",{},"Permissionsに「Contents」があり、「Read and write」になっているのを見る。"),h("li",{},"一番下の「Generate token」を押す。確認が出たら、もう一度押す。"),h("li",{},"「github_pat_」で始まる鍵をコピーし、上の欄に貼り付けて「つなぐ」を押す。鍵は一度しか表示されない。人に見せない。"))));return}
     auto.replaceChildren(h("h2",{class:"part"},"自動で連動"),h("p",{class:s.err?"err":"done",role:"status"},s.err||(s.at?`連動しています（最後にそろえた時刻：${new Date(s.at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}）`:"そろえています")),
-      h("p",{class:"sub"},"アプリを開いたとき、印やマーカーを付けたとき、問題を解いたとき、開いている間は1分ごとにそろえます。"),h("button",{class:"btn ghost",disabled:s.busy,onclick:()=>Y.sync()},s.busy?"そろえています":"今すぐそろえる"),h("button",{class:"link",onclick:()=>{if(confirm("この端末の連動をやめますか？記録は、この端末に残ります。")){Y.disconnect();draw()}}},"この端末の連動をやめる"))};
+      h("p",{class:"sub"},"アプリを開いたとき、印やマーカーを付けたとき、問題を解いたとき、開いている間は1分ごとにそろえます。"),h("button",{class:"btn ghost",disabled:s.busy,onclick:()=>Y.sync()},s.busy?"そろえています":"今すぐそろえる"),h("button",{class:"link",onclick:async()=>{if(await UI.ask({title:"この端末の連動をやめますか",text:"記録は、この端末に残ります。",yes:"連動をやめる",danger:true})){Y.disconnect();draw()}}},"この端末の連動をやめる"))};
   draw();onSync=async()=>{if(!Y.linked())return;draw();if(!Y.status().busy){await reload();if(me===gen)cnt.textContent=count()}};
   show(h("a",{class:"link",href:"#/"},"戻る"),h("h1",{},"端末の連動"),cnt,auto,h("h2",{class:"part"},"手動で移す・控えを取る"),h("p",{class:"sub"},"自動の連動を使っていれば、必要ありません。"),msg,
     h("h3",{},"1. 印を付けた端末で"),h("button",{class:"btn",onclick:copy},"印をコピーする"),h("button",{class:"btn ghost",onclick:save},"控えをファイルに保存する"),last,
