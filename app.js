@@ -74,10 +74,10 @@ async function fetchPdf(d){const r=await fetch(d.p.pdf);if(!r.ok)throw new Error
 
 let jump=false;
 function route(){const to=location.hash||"#/";if(cur)scroll[cur]=scrollY;const back=cur;cur=to;gen++;onRead=null;onSync=null;board=null;if(view){view.close();view=null}document.body.classList.remove("pdf");
-  const[,a,id,pg]=to.split("/"),tab=a==="search"?1:a==="quiz"?2:a==="import"?3:a==="about"?4:0;badge();
+  const[,a,id,pg]=to.split("/"),tab=a==="journal"?1:a==="search"?2:a==="quiz"?3:a==="import"?4:a==="about"?5:0;badge();
   [...nav.children].forEach((n,i)=>i===tab?n.setAttribute("aria-current","page"):n.removeAttribute("aria-current"));
   const d=id&&docs.find(x=>x.id===decodeURIComponent(id));
-  if(a==="p")d?paper(d):missing();else if(a==="t")topic(TP().find(x=>x.id===id));else if(a==="out")d?outView(d,pg):missing();else if(a==="cmp"){const e=docs.find(x=>x.p&&x.id===pg);d&&d.p&&e&&e!==d?compare(d,e):missing()}else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="quiz")id==="go"?drill():quizHome();else if(a==="import")imports();else if(a==="about")about();else if(a==="marks")marks();else if(a==="progress")progress();else list();
+  if(a==="p")d?paper(d):missing();else if(a==="t")topic(TP().find(x=>x.id===id));else if(a==="out")d?outView(d,pg):missing();else if(a==="cmp"){const e=docs.find(x=>x.p&&x.id===pg);d&&d.p&&e&&e!==d?compare(d,e):missing()}else if(a==="pdf")d?original(d,+pg||1):missing();else if(a==="search")find();else if(a==="quiz")id==="go"?drill():quizHome();else if(a==="import")imports();else if(a==="journal")journal();else if(a==="about")about();else if(a==="marks")marks();else if(a==="progress")progress();else list();
   if(a!=="pdf")scrollTo(0,(a==="out"||(a==="p"||a==="cmp")&&!/^#\/(pdf|out|cmp)/.test(back))?0:(scroll[to]||0));if(jump){jump=false;const e=$.querySelector("h1.paw");e&&scrollTo(0,e.getBoundingClientRect().top+scrollY-12)}}
 const show=(...k)=>$.replaceChildren(...k.flat(9).filter(Boolean));
 const missing=()=>show(h("p",{class:"empty"},"この論文は見つかりませんでした。"),h("a",{class:"btn",href:"#/"},"論文の一覧へ"));
@@ -211,7 +211,7 @@ function quiz(d,z,i,n,o={}){const T=[z.o,...z.x],R=o.run,ord=R&&R.ord||T.map((_,
 
 // 「問題」の画面：今日の復習、範囲を決めて解く、領域ごとの成績
 const RUN="ronbun-run",bank=()=>docs.filter(d=>d.p).flatMap(d=>(d.p.quiz||[]).map((z,i)=>({d,z,i,k:qkey(d,i)})));
-const badge=()=>{const m=Q.all(),t=Q.day(),n=bank().filter(x=>Q.due(Q.read(m[x.k]),t)).length,a=nav.children[2];let e=a.querySelector("b");if(!n)return e&&e.remove();if(!e)a.append(e=h("b",{class:"num"}));e.textContent=n>99?"99+":n;e.setAttribute("aria-label",`今日の復習 ${n}問`)};
+const badge=()=>{const m=Q.all(),t=Q.day(),n=bank().filter(x=>Q.due(Q.read(m[x.k]),t)).length,a=nav.children[3];let e=a.querySelector("b");if(!n)return e&&e.remove();if(!e)a.append(e=h("b",{class:"num"}));e.textContent=n>99?"99+":n;e.setAttribute("aria-label",`今日の復習 ${n}問`)};
 const getRun=()=>{try{const r=JSON.parse(localStorage.getItem(RUN));return r&&Array.isArray(r.q)&&r.q.length?r:null}catch{return null}},setRun=r=>{try{localStorage.setItem(RUN,JSON.stringify(r))}catch{}};
 const start=(L,name)=>{const mix=L.map(x=>[Math.random(),x.k]).sort((a,b)=>a[0]-b[0]).map(x=>({k:x[1]}));setRun({name,i:0,q:mix});scroll["#/quiz/go"]=0;if(location.hash==="#/quiz/go"){drill();scrollTo(0,0)}else location.hash="#/quiz/go"};
 const SCOPE=[["new","まだ解いていない",r=>!r],["miss","間違えた",r=>!!r&&(!!r.d||!r.ok)],["read","読んだ論文",(r,x)=>isRead(x.d)],["","すべて",()=>true]];
@@ -441,9 +441,23 @@ async function marks(){const me=gen;let ink={};const reload=async()=>{ink=await 
     h("p",{class:"sub"},"同じApple IDのiPhoneとMacが近くにあれば、片方でコピーして、もう片方で貼り付けられます。貼り付けられないときは、ファイルをiCloud Driveに保存して使います。"),
     h("p",{class:"sub"},"読み込んでも、その端末で付けた印やマーカーは残り、両方を合わせます。読んだ印が違うときは、後から押したほうに合わせます。片方で消したマーカーは、もう片方でも消えます。両方をそろえるには、逆向きにも同じことをします。"))}
 
+// 今週のJournal：毎週3本のおすすめ（tools/journal.py）。抄録から書いた紹介だけ。アプリに入った論文は解説へつなぐ
+function journal(){const W=DATA.journal||[],D=s=>{const[y,m,d]=s.split("-");return`${y}年${+m}月${+d}日`},H=h("h1",{class:"paw sign"},"今週のJournal");
+  const body=(x,i,T)=>{const d=x.id&&docs.find(e=>e.id===x.id),L=(c,n,t)=>h("div",{class:"jp "+c},h("h3",{},n),h("p",{},t));return[h("div",{class:"jh"},h("b",{class:"no","aria-label":`${i+1}番`},String(i+1)),h("div",{},h(T,{class:"jt"},x.ja),h("span",{class:"en",lang:"en"},x.title),h("div",{class:"meta"},`${x.journal}・${D(x.date)}・${x.type}`),tags({p:1,areas:x.areas}))),
+    L("ga","分かったこと",x.gist),L("wa","おすすめの理由",x.why),L("na","気をつける点",x.weak),d?h("a",{class:"btn",href:"#/p/"+d.id},"解説を読む"):[h("a",{class:"btn ghost",href:x.url,target:"_blank",rel:"noopener noreferrer"},x.free?"原文を開く（無料）":"原文のページを開く"),h("p",{class:"sub"},x.auto?"PDF：Claudeが取り込めます":"PDF：ご自身でのダウンロードが必要です")]]};
+  if(!W.length)return show(H,h("p",{class:"empty"},"おすすめは、まだありません。"));
+  const X=W[0].items,S=K.SHOP(X.length),bub=h("div",{class:"bub",role:"status"},S[0]);let k=0;
+  const cards=X.map((x,i)=>h("article",{class:"jc",style:ac(x.areas[0]),tabindex:"-1"},h("div",{class:"js"},h("span",{class:"jb"},art(K.mochi(["happy","search","evening"][i%3],"day"))),h("p",{class:"bub"},x.say)),h("div",{class:"jk"},body(x,i,"h2"))));
+  const go=i=>{const e=cards[i];e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});e.focus({preventScroll:true})};
+  show(h("section",{class:"stand","aria-labelledby":"jn"},h("div",{class:"awn","aria-hidden":"true"}),(H.id="jn",H),h("p",{class:"jd"},`${D(W[0].date)}に入荷`),
+      h("div",{class:"shop"},h("button",{class:"bear","aria-label":"店番のもちグマに話しかける",onclick:()=>{bub.textContent=S[++k%S.length]}},art(K.mochi("news"))),h("div",{class:"sr"},bub,h("div",{class:"cvs"},X.map((x,i)=>h("button",{class:"cv",style:ac(x.areas[0]),"aria-label":`${i+1}番の紹介へ：${x.ja}`,onclick:()=>go(i)},h("b",{},String(i+1)),h("span",{},x.areas[0])))))),h("div",{class:"ctr","aria-hidden":"true"})),
+    cards,h("div",{class:"js end"},h("span",{class:"jb"},art(K.mochi("day","day"))),h("p",{class:"bub"},K.SHOPEND)),
+    W.length>1&&[h("h2",{},"前の週"),W.slice(1).map(w=>h("details",{class:"how"},h("summary",{},`${D(w.date)}の${w.items.length}本`),h("div",{},w.items.map((x,i)=>h("article",{class:"old",style:ac(x.areas[0])},body(x,i,"h3"))))))],
+    h("p",{class:"sub"},"紹介は、AIが抄録だけを読んで書いています。診療に使う前に原文を確認してください。"))}
+
 function about(){const P=t=>h("p",{},t),U=(...t)=>h("ul",{},t.map(x=>h("li",{},x))),F=(t,...k)=>h("details",{class:"how"},h("summary",{},t),h("div",{},k)),A=(t,u,x)=>h("a",{class:"ex",href:u},h("b",{},t),h("small",{},x));
   show(h("h1",{class:"paw"},"使い方"),h("h2",{},"よく使う操作"),h("div",{class:"quick"},
-    A("論文を探す","#/search","日本語でも英語でも。打ち間違えても、近い言葉を出します"),A("論文を読む","#/","解説の上の目次を押すと、結果や問題へ飛びます。右上の丸で「読んだ」に"),A("問題を解く","#/quiz","間違えた問題は、翌日にまた出ます"),A("進み具合を見る","#/progress","領域ごとの読んだ本数と、正答率"),A("原文を取り込む","#/import","手元のPDFを、この端末に保存します"),A("端末をそろえる","#/marks","読んだ印、マーカー、問題の結果を、スマホとPCで合わせます")),
+    A("論文を探す","#/search","日本語でも英語でも。打ち間違えても、近い言葉を出します"),A("論文を読む","#/","解説の上の目次を押すと、結果や問題へ飛びます。右上の丸で「読んだ」に"),A("今週のJournal","#/journal","新しい論文から、毎週3本のおすすめ"),A("問題を解く","#/quiz","間違えた問題は、翌日にまた出ます"),A("進み具合を見る","#/progress","領域ごとの読んだ本数と、正答率"),A("原文を取り込む","#/import","手元のPDFを、この端末に保存します"),A("端末をそろえる","#/marks","読んだ印、マーカー、問題の結果を、スマホとPCで合わせます")),
   h("h2",{},"くわしい使い方"),h("div",{class:"body"},
   F("はじめに：ホーム画面に置く",P("iPhoneではSafariで開き、共有ボタンから「ホーム画面に追加」を選びます。原文の取り込みは、追加したアイコンから開いて行ってください。Safariで取り込んだ原文は、ホーム画面のアプリには引き継がれません。")),
   F("本日の論文",U("未読から毎日1本を選びます。読んだ印を付けると、次の論文に進みます。","「別の論文にする」を押すと、ほかの1本に替わります。","「選ぶ領域を決める」で、選びたい領域を決められます。いくつでも選べます。この設定は端末ごとです。")),
