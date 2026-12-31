@@ -442,10 +442,14 @@ async function marks(){const me=gen;let ink={};const reload=async()=>{ink=await 
     h("p",{class:"sub"},"読み込んでも、その端末で付けた印やマーカーは残り、両方を合わせます。読んだ印が違うときは、後から押したほうに合わせます。片方で消したマーカーは、もう片方でも消えます。両方をそろえるには、逆向きにも同じことをします。"))}
 
 // 今週のJournal：毎週3本のおすすめ（tools/journal.py）。抄録から書いた紹介だけ。アプリに入った論文は解説へつなぐ
-function journal(){const W=DATA.journal||[],D=s=>{const[y,m,d]=s.split("-");return`${y}年${+m}月${+d}日`},H=h("h1",{class:"paw sign"},"今週のJournal");
-  const body=(x,i,T)=>{const d=x.id&&docs.find(e=>e.id===x.id),L=(c,n,t)=>h("div",{class:"jp "+c},h("h3",{},n),h("p",{},t));return[h("div",{class:"jh"},h("b",{class:"no","aria-label":`${i+1}番`},String(i+1)),h("div",{},h(T,{class:"jt"},x.ja),h("span",{class:"en",lang:"en"},x.title),h("div",{class:"meta"},`${x.journal}・${D(x.date)}・${x.type}`),tags({p:1,areas:x.areas}))),
+const JN="journal/weeks.json";
+// 圏外では前に読んだ分を出す（sw.jsが控えを持つ）。画面を開くたびに新しい週を確かめる
+async function journal(){const g=gen;show(h("p",{class:"empty",role:"status"},"今週の3本を並べています"));let W=[],er=false;
+  try{const r=await fetch(JN,{cache:"no-cache"});if(!r.ok)throw 0;W=await r.json()}catch{er=true}
+  if(g!==gen)return;const D=s=>{const[y,m,d]=s.split("-");return`${y}年${+m}月${+d}日`},H=h("h1",{class:"paw sign"},"今週のJournal");
+  const body=(x,i,T)=>{const d=x.doi&&docs.find(e=>(e.doi||"").toLowerCase()===x.doi.toLowerCase()),L=(c,n,t)=>h("div",{class:"jp "+c},h("h3",{},n),h("p",{},t));return[h("div",{class:"jh"},h("b",{class:"no","aria-label":`${i+1}番`},String(i+1)),h("div",{},h(T,{class:"jt"},x.ja),h("span",{class:"en",lang:"en"},x.title),h("div",{class:"meta"},`${x.journal}・${D(x.date)}・${x.type}`),tags({p:1,areas:x.areas}))),
     L("ga","分かったこと",x.gist),L("wa","おすすめの理由",x.why),L("na","気をつける点",x.weak),d?h("a",{class:"btn",href:"#/p/"+d.id},"解説を読む"):[h("a",{class:"btn ghost",href:x.url,target:"_blank",rel:"noopener noreferrer"},x.free?"原文を開く（無料）":"原文のページを開く"),h("p",{class:"sub"},x.auto?"PDF：Claudeが取り込めます":"PDF：ご自身でのダウンロードが必要です")]]};
-  if(!W.length)return show(H,h("p",{class:"empty"},"おすすめは、まだありません。"));
+  if(!W.length)return show(H,h("p",{class:"empty"},er?"読み込めませんでした。電波のあるところで、もう一度開いてください。":"おすすめは、まだありません。"));
   const X=W[0].items,S=K.SHOP(X.length),bub=h("div",{class:"bub",role:"status"},S[0]);let k=0;
   const cards=X.map((x,i)=>h("article",{class:"jc",style:ac(x.areas[0]),tabindex:"-1"},h("div",{class:"js"},h("span",{class:"jb"},art(K.mochi(["happy","search","evening"][i%3],"day"))),h("p",{class:"bub"},x.say)),h("div",{class:"jk"},body(x,i,"h2"))));
   const go=i=>{const e=cards[i];e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});e.focus({preventScroll:true})};
