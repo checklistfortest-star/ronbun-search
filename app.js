@@ -194,7 +194,7 @@ function sect(d,s,n){const c=x=>[x.t,pg(d,x.p),src(x)];return[!(s.part==="note")
   s.fig&&s.fig.map(f=>figure(d,f)),
   s.bars&&h("div",{class:"bars"},s.bars.map(x=>[BAR(x,s.axis),h("div",{class:"bp"},pg(d,x.p))]),h("p",{class:"sub"},"論文の数値をもとに作った図です。")),
   s.steps&&h("ol",{class:"steps"},s.steps.map(x=>h("li",{},h("b",{},x.k),h("p",{},c(x))))),
-  s.table&&(s.part==="note"?h("ul",{class:"notes"},s.table.map(x=>h("li",{},h("b",{},x.k),h("p",{},c(x))))):h("div",{class:"tw"},h("table",{},s.table.map(r=>h("tr",{},h("th",{scope:"row"},r.k),h("td",{},c(r))))))),
+  s.table&&(s.part==="note"?h("ul",{class:"notes"},s.table.map(x=>h("li",{},h("b",{},x.k),h("p",{},c(x))))):h("div",{class:"tw"},h("table",{},s.table.map(r=>h("tr",{},h("th",{scope:"row"},[...r.k].reduce((n,x)=>n+(x<"\u0100"?.6:1),0)>9?h("span",{class:"lk"},r.k):r.k),h("td",{},c(r))))))),
   s.items&&(s.list?h("ul",{},s.items.map(x=>h("li",{},c(x)))):s.items.map(x=>h("p",{},c(x))))]}
 // 問題演習：選ぶと正誤と解説が出て、結果が端末に残る。選択肢の並びは開くたびに変わる
 // o.run：「問題」の画面で解くときの、その問題の状態（並びと選んだ答え）。戻ってきたときに同じ形で出す

@@ -210,3 +210,4 @@ a.ex{text-decoration:none;color:inherit}.pbar .go{padding:0 14px;font-weight:700
 @media(min-width:700px){.cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}main:has(.cmp){max-width:1040px}}
 @media(prefers-color-scheme:dark){.cl{box-shadow:0 0 0 1px var(--line)}}
 .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.lk{display:block;width:8.5em;white-space:normal;overflow-wrap:anywhere;word-break:auto-phrase}}
