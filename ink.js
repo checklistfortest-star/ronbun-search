@@ -1,8 +1,10 @@
 // 原文に引くマーカー。線は端末の中（PDFとは別のIndexedDB）に、原文のsha256ごとに残す。端末間の連動はsync.js。
+import{lostDb}from"./store.js";
 export const hook={change:null};
 // 線1本＝{c:色,w:太さ,p:ページ,d:[x,y,…],t:時刻}。座標はページ幅を2000とした整数。消した線は{x:1,t}として残し、別の端末と合わせても復活させない。
-let db;const open=()=>db||(db=new Promise((ok,ng)=>{const r=indexedDB.open("ronbun-ink",1);r.onupgradeneeded=()=>r.result.createObjectStore("ink");r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();db=null};ok(r.result)};r.onerror=()=>{db=null;ng(r.error)}}));
-const tx=async(mode,f)=>{const d=await open();return new Promise((ok,ng)=>{const t=d.transaction("ink",mode),o=f(t.objectStore("ink"));t.oncomplete=()=>ok(o&&"result"in o?o.result:o);t.onerror=t.onabort=()=>ng(t.error||new Error("保存できませんでした"))})};
+let db;const open=()=>db||(db=new Promise((ok,ng)=>{const r=indexedDB.open("ronbun-ink",1);r.onupgradeneeded=()=>r.result.createObjectStore("ink");r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();db=null};d.onclose=()=>{db=null};ok(d)};r.onerror=()=>{db=null;ng(r.error)}}));
+const tx=async(...a)=>{try{return await once(...a)}catch(e){if(!lostDb(e))throw e;db=null;await new Promise(r=>setTimeout(r,200));return once(...a)}};
+const once=async(mode,f)=>{const d=await open();return new Promise((ok,ng)=>{const t=d.transaction("ink",mode),o=f(t.objectStore("ink"));t.oncomplete=()=>ok(o&&"result"in o?o.result:o);t.onerror=t.onabort=()=>ng(t.error||new Error("保存できませんでした"))})};
 const load=k=>tx("readonly",s=>s.get(k)).then(x=>x||{});
 // 読んで足して書くまでを1回の処理にまとめ、別のタブの線を上書きしない
 const put=(k,add)=>tx("readwrite",s=>{const g=s.get(k);g.onsuccess=()=>s.put(join(g.result||{},add)[0],k)});
